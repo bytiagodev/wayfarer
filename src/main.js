@@ -23,6 +23,7 @@ import {
 } from "./arrival.js";
 import { createCard, preloadPlanetImage } from "./card.js";
 import { createHud } from "./hud.js";
+import { createOnboarding } from "./onboarding.js";
 import { createRibbon } from "./ribbon.js";
 import { createVoyageEventsState, detectVoyageEvents } from "./voyageEvents.js";
 import {
@@ -82,6 +83,11 @@ const hud = createHud({
 
 const ribbon = createRibbon({ hudElement });
 
+const onboarding = createOnboarding({
+  hudElement,
+  announcerElement: document.getElementById("announcer"),
+});
+
 function onArrival(stopId) {
   if (stopId === EDGE_STOP_ID) card.openEdgeNote();
   else card.open(stopId);
@@ -102,6 +108,7 @@ function setThrottleIndex(nextIndex) {
 }
 
 function requestThrottleChange(direction) {
+  onboarding.dismiss();
   if (voyage.phase === PHASE_BRAKING || hasReachedEdge(voyage)) return;
   if (voyage.phase === PHASE_AUTOPILOT) {
     voyage = cancelAutopilot(voyage);
@@ -113,6 +120,7 @@ function requestThrottleChange(direction) {
 }
 
 function requestNextStop() {
+  onboarding.dismiss();
   nextStopRequested = true;
 }
 
@@ -124,6 +132,7 @@ function startOver() {
   camera.positionKm = voyage.positionKm;
   card.close();
   setThrottleIndex(INITIAL_THROTTLE_INDEX);
+  onboarding.show();
 }
 
 function consumeNextStopRequest() {
@@ -156,6 +165,7 @@ window.addEventListener("keydown", (event) => {
 });
 
 setThrottleIndex(throttleIndex);
+onboarding.show();
 
 function update(deltaSeconds) {
   elapsedSeconds += deltaSeconds;
