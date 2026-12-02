@@ -7,7 +7,7 @@ export const LAYERS = [
 export const REDUCED_MOTION_SPEED_BLEND = 0.85;
 
 const MAX_STARS_PER_LAYER = 4000;
-const COLOR_BUCKET_COUNT = 8;
+const ALPHA_STEP_COUNT = 8;
 const STAR_TINTS = [
   [255, 255, 255],
   [235, 242, 255],
@@ -44,51 +44,39 @@ export function createSeededRandom(seed) {
   };
 }
 
-function buildColorBuckets(layer) {
-  const buckets = [];
-  for (let index = 0; index < COLOR_BUCKET_COUNT; index += 1) {
-    const mix = index / (COLOR_BUCKET_COUNT - 1);
-    const alpha = layer.minAlpha + (layer.maxAlpha - layer.minAlpha) * mix;
-    buckets.push({ alpha });
+function buildAlphaSteps(layer) {
+  const alphaSteps = [];
+  for (let stepIndex = 0; stepIndex < ALPHA_STEP_COUNT; stepIndex += 1) {
+    const mix = stepIndex / (ALPHA_STEP_COUNT - 1);
+    alphaSteps.push(layer.minAlpha + (layer.maxAlpha - layer.minAlpha) * mix);
   }
-  return buckets;
+  return alphaSteps;
+}
+
+function buildFillStyles(alphaSteps) {
+  const fillStyles = [];
+  for (const [red, green, blue] of STAR_TINTS) {
+    for (const alpha of alphaSteps) {
+      fillStyles.push(`rgba(${red}, ${green}, ${blue}, ${alpha.toFixed(3)})`);
+    }
+  }
+  return fillStyles;
 }
 
 function createLayerStars(layer, layerIndex) {
   const random = createSeededRandom(1013 + layerIndex * 7919);
-  const buckets = buildColorBuckets(layer);
-  const stars = [];
+  const fillStyles = buildFillStyles(buildAlphaSteps(layer));
+  const normalizedX = new Float32Array(MAX_STARS_PER_LAYER);
+  const normalizedY = new Float32Array(MAX_STARS_PER_LAYER);
+  const fillStyleIndex = new Uint16Array(MAX_STARS_PER_LAYER);
+
   for (let index = 0; index < MAX_STARS_PER_LAYER; index += 1) {
-    const alphaBucket = Math.floor(random() * COLOR_BUCKET_COUNT);
-    const tintIndex = Math.floor(random() * STAR_TINTS.length);
-    stars.push({
-      normalizedX: random(),
-      normalizedY: random(),
-      colorIndex: tintIndex * COLOR_BUCKET_COUNT + alphaBucket,
-      alpha: buckets[alphaBucket].alpha,
-      tintIndex,
-    });
+    normalizedX[index] = random();
+    normalizedY[index] = random();
+    fillStyleIndex[index] = Math.floor(random() * fillStyles.length);
   }
 
-  const count = stars.length;
-  const normalizedX = new Float32Array(count);
-  const normalizedY = new Float32Array(count);
-  const colorIndex = new Uint16Array(count);
-  stars.forEach((star, index) => {
-    normalizedX[index] = star.normalizedX;
-    normalizedY[index] = star.normalizedY;
-    colorIndex[index] = star.colorIndex;
-  });
-
-  const fillStyles = [];
-  for (let tintIndex = 0; tintIndex < STAR_TINTS.length; tintIndex += 1) {
-    const [red, green, blue] = STAR_TINTS[tintIndex];
-    for (let bucketIndex = 0; bucketIndex < COLOR_BUCKET_COUNT; bucketIndex += 1) {
-      fillStyles.push(`rgba(${red}, ${green}, ${blue}, ${buckets[bucketIndex].alpha.toFixed(3)})`);
-    }
-  }
-
-  return { layer, normalizedX, normalizedY, colorIndex, fillStyles, visibleCount: 0 };
+  return { layer, normalizedX, normalizedY, fillStyleIndex, fillStyles, visibleCount: 0 };
 }
 
 export function createStarfield() {
@@ -112,19 +100,15 @@ export function createStarfield() {
     if (width !== lastWidth || height !== lastHeight) updateVisibleCounts(width, height);
 
     for (const stars of layerStars) {
-      const { layer, normalizedX, normalizedY, colorIndex, fillStyles, visibleCount } = stars;
+      const { layer, normalizedX, normalizedY, fillStyleIndex, fillStyles, visibleCount } = stars;
       const ratio = layerSpeedRatio(layer.speedRatio, farSpeedRatio, reducedMotion);
       const scrollPx = cameraX * ratio;
       const size = layer.starSizePx;
-      let activeColorIndex = -1;
 
       for (let index = 0; index < visibleCount; index += 1) {
-        if (colorIndex[index] !== activeColorIndex) {
-          activeColorIndex = colorIndex[index];
-          context.fillStyle = fillStyles[activeColorIndex];
-        }
-        const x = wrapOffset(normalizedX[index] * width - scrollPx, width);
-        context.fillRect(x, normalizedY[index] * height, size, size);
+        context.fillStyle = fillStyles[fillStyleIndex[index]];
+        const screenX = wrapOffset(normalizedX[index] * width - scrollPx, width);
+        context.fillRect(screenX, normalizedY[index] * height, size, size);
       }
     }
   }
