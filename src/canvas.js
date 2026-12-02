@@ -13,8 +13,20 @@ export function createCanvasSurface(canvas) {
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   }
 
-  window.addEventListener("resize", resize);
+  function watchPixelRatio() {
+    const query = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+    query.addEventListener(
+      "change",
+      () => {
+        resize();
+        watchPixelRatio();
+      },
+      { once: true },
+    );
+  }
+
   new ResizeObserver(resize).observe(canvas);
+  watchPixelRatio();
   resize();
 
   return surface;
