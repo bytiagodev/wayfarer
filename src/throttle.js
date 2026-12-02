@@ -9,10 +9,10 @@ export const EASE_TIME_CONSTANT_SECONDS = 0.45;
 export const EASE_MIN_DECADES_PER_SECOND = 2.5;
 export const EASE_ARRIVE_LOG10_TOLERANCE = 0.002;
 
-export const THRUST_REST_LOG10 = -6;
-export const THRUST_VISIBLE_LOG10 = -4;
-export const THRUST_FULL_LOG10 = 3;
-export const THRUST_MIN_VISIBLE_LEVEL = 0.15;
+export const SPEED_LEVEL_REST_LOG10 = -6;
+export const SPEED_LEVEL_VISIBLE_LOG10 = -4;
+export const SPEED_LEVEL_FULL_LOG10 = 3;
+export const SPEED_LEVEL_MIN_VISIBLE = 0.15;
 
 export function stepUp(stepIndex) {
   return Math.min(THROTTLE_STEPS_C.length - 1, stepIndex + 1);
@@ -61,16 +61,20 @@ export function easeLightSpeedMultiple(currentMultiple, targetMultiple, deltaSec
   return 10 ** nextLog10;
 }
 
-export function thrustLevelForLightSpeedMultiple(lightSpeedMultiple) {
+export function speedLevel(lightSpeedMultiple) {
   if (!(lightSpeedMultiple > 0)) return 0;
   const speedLog10 = Math.log10(lightSpeedMultiple);
-  if (speedLog10 <= THRUST_REST_LOG10) return 0;
-  if (speedLog10 < THRUST_VISIBLE_LOG10) {
-    const fade = (speedLog10 - THRUST_REST_LOG10) / (THRUST_VISIBLE_LOG10 - THRUST_REST_LOG10);
-    return THRUST_MIN_VISIBLE_LEVEL * fade;
+  if (speedLog10 <= SPEED_LEVEL_REST_LOG10) return 0;
+  if (speedLog10 < SPEED_LEVEL_VISIBLE_LOG10) {
+    const fade =
+      (speedLog10 - SPEED_LEVEL_REST_LOG10) / (SPEED_LEVEL_VISIBLE_LOG10 - SPEED_LEVEL_REST_LOG10);
+    return SPEED_LEVEL_MIN_VISIBLE * fade;
   }
-  const mix = Math.min(1, (speedLog10 - THRUST_VISIBLE_LOG10) / (THRUST_FULL_LOG10 - THRUST_VISIBLE_LOG10));
-  return THRUST_MIN_VISIBLE_LEVEL + (1 - THRUST_MIN_VISIBLE_LEVEL) * mix;
+  const mix = Math.min(
+    1,
+    (speedLog10 - SPEED_LEVEL_VISIBLE_LOG10) / (SPEED_LEVEL_FULL_LOG10 - SPEED_LEVEL_VISIBLE_LOG10),
+  );
+  return SPEED_LEVEL_MIN_VISIBLE + (1 - SPEED_LEVEL_MIN_VISIBLE) * mix;
 }
 
 export function formatThrottleStep(stepIndex) {

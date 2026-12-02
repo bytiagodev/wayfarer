@@ -1,3 +1,5 @@
+import { speedLevel, SPEED_LEVEL_MIN_VISIBLE } from "./throttle.js";
+
 export const LAYERS = [
   { name: "far", speedRatio: 0.04, density: 0.0004, starSizePx: 1, minAlpha: 0.25, maxAlpha: 0.6 },
   { name: "middle", speedRatio: 0.12, density: 0.00015, starSizePx: 1.5, minAlpha: 0.4, maxAlpha: 0.8 },
@@ -10,9 +12,6 @@ export const STAR_SCROLL_DRIFT_PX_PER_SECOND = 10;
 export const STAR_SCROLL_MAX_PX_PER_SECOND = 1200;
 
 const MAX_STARS_PER_LAYER = 4000;
-const STAR_SCROLL_SLOWEST_LOG10 = -4;
-const STAR_SCROLL_FASTEST_LOG10 = 3;
-const STAR_SCROLL_REST_LOG10 = -6;
 const ALPHA_STEP_COUNT = 8;
 const STAR_TINTS = [
   [255, 255, 255],
@@ -123,18 +122,13 @@ export function createStarfield() {
 }
 
 export function starScrollSpeedPxPerSecond(lightSpeedMultiple) {
-  if (!(lightSpeedMultiple > 0)) return 0;
-  const speedLog10 = Math.log10(lightSpeedMultiple);
-  if (speedLog10 <= STAR_SCROLL_REST_LOG10) return 0;
-  if (speedLog10 < STAR_SCROLL_SLOWEST_LOG10) {
-    const fade =
-      (speedLog10 - STAR_SCROLL_REST_LOG10) / (STAR_SCROLL_SLOWEST_LOG10 - STAR_SCROLL_REST_LOG10);
-    return STAR_SCROLL_DRIFT_PX_PER_SECOND * fade;
+  const level = speedLevel(lightSpeedMultiple);
+  if (level <= SPEED_LEVEL_MIN_VISIBLE) {
+    return (STAR_SCROLL_DRIFT_PX_PER_SECOND * level) / SPEED_LEVEL_MIN_VISIBLE;
   }
-  const clampedLog10 = Math.min(speedLog10, STAR_SCROLL_FASTEST_LOG10);
-  const mix = (clampedLog10 - STAR_SCROLL_SLOWEST_LOG10) / (STAR_SCROLL_FASTEST_LOG10 - STAR_SCROLL_SLOWEST_LOG10);
+  const upperShare = (level - SPEED_LEVEL_MIN_VISIBLE) / (1 - SPEED_LEVEL_MIN_VISIBLE);
   return (
     STAR_SCROLL_DRIFT_PX_PER_SECOND +
-    (STAR_SCROLL_MAX_PX_PER_SECOND - STAR_SCROLL_DRIFT_PX_PER_SECOND) * mix
+    (STAR_SCROLL_MAX_PX_PER_SECOND - STAR_SCROLL_DRIFT_PX_PER_SECOND) * upperShare
   );
 }

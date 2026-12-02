@@ -15,7 +15,7 @@ import {
   targetLightSpeedMultiple,
   easeLightSpeedMultiple,
   formatThrottleStep,
-  thrustLevelForLightSpeedMultiple,
+  speedLevel,
   isTypingTarget,
 } from "./throttle.js";
 
@@ -100,7 +100,7 @@ function render() {
   renderShip(context, {
     anchorX: worldToScreenX(camera, camera.positionKm, width),
     centerY: height / 2,
-    thrustLevel: thrustLevelForLightSpeedMultiple(currentLightSpeedMultiple),
+    thrustLevel: speedLevel(currentLightSpeedMultiple),
     timeSeconds: elapsedSeconds,
     reducedMotion,
   });
