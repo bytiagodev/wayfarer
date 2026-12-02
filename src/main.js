@@ -2,8 +2,9 @@ import { createCanvasSurface } from "./canvas.js";
 import { startLoop } from "./loop.js";
 import { createStarfield, starScrollSpeedPxPerSecond } from "./starfield.js";
 import { renderPlanets } from "./planets.js";
-import { createCamera } from "./camera.js";
+import { createCamera, worldToScreenX } from "./camera.js";
 import { kmToAu, lightSpeedMultipleToKmPerSecond, KM_PER_PIXEL } from "./scale.js";
+import { renderShip } from "./ship.js";
 import { renderSun, departurePositionKm } from "./sun.js";
 import {
   INITIAL_THROTTLE_INDEX,
@@ -14,6 +15,7 @@ import {
   targetLightSpeedMultiple,
   easeLightSpeedMultiple,
   formatThrottleStep,
+  thrustLevelForLightSpeedMultiple,
   isTypingTarget,
 } from "./throttle.js";
 
@@ -41,6 +43,7 @@ const throttleReadout = document.getElementById("throttle-readout");
 let throttleIndex = INITIAL_THROTTLE_INDEX;
 let currentLightSpeedMultiple = 0;
 let starScrollPx = 0;
+let elapsedSeconds = 0;
 
 function setThrottleIndex(nextIndex) {
   throttleIndex = nextIndex;
@@ -67,6 +70,7 @@ window.addEventListener("keydown", (event) => {
 setThrottleIndex(throttleIndex);
 
 function update(deltaSeconds) {
+  elapsedSeconds += deltaSeconds;
   currentLightSpeedMultiple = easeLightSpeedMultiple(
     currentLightSpeedMultiple,
     targetLightSpeedMultiple(throttleIndex),
@@ -93,6 +97,13 @@ function render() {
   starfield.render(context, width, height, starScrollPx, reducedMotion);
   renderSun(context, camera, width, height);
   renderPlanets(context, camera, width, height);
+  renderShip(context, {
+    anchorX: worldToScreenX(camera, camera.positionKm, width),
+    centerY: height / 2,
+    thrustLevel: thrustLevelForLightSpeedMultiple(currentLightSpeedMultiple),
+    timeSeconds: elapsedSeconds,
+    reducedMotion,
+  });
   renderDebugReadout(context);
 }
 

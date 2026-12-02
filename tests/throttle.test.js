@@ -11,6 +11,7 @@ import {
   targetSpeedKmPerSecond,
   easeLightSpeedMultiple,
   formatThrottleStep,
+  thrustLevelForLightSpeedMultiple,
   isTypingTarget,
 } from "../src/throttle.js";
 import { SPEED_OF_LIGHT_KM_PER_SECOND } from "../src/scale.js";
@@ -130,4 +131,35 @@ test("isTypingTarget detects text fields only", () => {
   assert.equal(isTypingTarget({ tagName: "DIV", isContentEditable: true }), true);
   assert.equal(isTypingTarget({ tagName: "BUTTON" }), false);
   assert.equal(isTypingTarget(null), false);
+});
+
+test("thrustLevelForLightSpeedMultiple is zero at rest and one at the top step", () => {
+  assert.equal(thrustLevelForLightSpeedMultiple(0), 0);
+  assert.equal(thrustLevelForLightSpeedMultiple(-1), 0);
+  assert.equal(thrustLevelForLightSpeedMultiple(NaN), 0);
+  assert.equal(thrustLevelForLightSpeedMultiple(1e-7), 0);
+  assert.equal(thrustLevelForLightSpeedMultiple(THROTTLE_STEPS_C.at(-1)), 1);
+  assert.equal(thrustLevelForLightSpeedMultiple(1e6), 1);
+});
+
+test("thrustLevelForLightSpeedMultiple is small but visible at the first step", () => {
+  const level = thrustLevelForLightSpeedMultiple(THROTTLE_STEPS_C[1]);
+  assert.ok(level >= 0.1 && level <= 0.25);
+});
+
+test("thrustLevelForLightSpeedMultiple is monotonic and bounded", () => {
+  let previousLevel = 0;
+  for (let exponent = -7; exponent <= 4; exponent += 0.05) {
+    const level = thrustLevelForLightSpeedMultiple(10 ** exponent);
+    assert.ok(level >= previousLevel);
+    assert.ok(level >= 0 && level <= 1);
+    previousLevel = level;
+  }
+});
+
+test("thrust grows with every throttle step", () => {
+  const levels = THROTTLE_STEPS_C.map(thrustLevelForLightSpeedMultiple);
+  for (let index = 1; index < levels.length; index += 1) {
+    assert.ok(levels[index] > levels[index - 1]);
+  }
 });

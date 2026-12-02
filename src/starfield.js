@@ -6,7 +6,13 @@ export const LAYERS = [
 
 export const REDUCED_MOTION_SPEED_BLEND = 0.85;
 
+export const STAR_SCROLL_DRIFT_PX_PER_SECOND = 10;
+export const STAR_SCROLL_MAX_PX_PER_SECOND = 1200;
+
 const MAX_STARS_PER_LAYER = 4000;
+const STAR_SCROLL_SLOWEST_LOG10 = -4;
+const STAR_SCROLL_FASTEST_LOG10 = 3;
+const STAR_SCROLL_REST_LOG10 = -6;
 const ALPHA_STEP_COUNT = 8;
 const STAR_TINTS = [
   [255, 255, 255],
@@ -115,12 +121,6 @@ export function createStarfield() {
 
   return { render };
 }
-
-export const STAR_SCROLL_DRIFT_PX_PER_SECOND = 10;
-export const STAR_SCROLL_MAX_PX_PER_SECOND = 1200;
-const STAR_SCROLL_SLOWEST_LOG10 = -4;
-const STAR_SCROLL_FASTEST_LOG10 = 3;
-const STAR_SCROLL_REST_LOG10 = -6;
 
 export function starScrollSpeedPxPerSecond(lightSpeedMultiple) {
   if (!(lightSpeedMultiple > 0)) return 0;
