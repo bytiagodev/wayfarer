@@ -50,7 +50,7 @@ Serve the folder with any static file server and open it in a browser. The page 
 
 The code is plain JavaScript, with one module for each part of the voyage under `src/`. No framework, no build step.
 
-There are tests in `tests/` for the parts that need to work reliably: the scale calculations, making sure no planet can be skipped at any speed, and checking that every card shows exactly what the dataset says. They only need Node 20 or later.
+There are tests in `tests/` for the parts that need to work reliably: the scale calculations, making sure no planet can be skipped at any speed, and checking that every card shows exactly what the dataset says. They only need Node 20 or later. They also run on every push, and the site only deploys if they all pass.
 
 ```sh
 npm test
