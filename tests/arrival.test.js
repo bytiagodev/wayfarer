@@ -5,7 +5,7 @@ import {
   createVoyageState,
   orbitPositionKm,
   brakeStartRemainingKm,
-  nextStopPlanet,
+  nextStop,
   PHASE_BRAKING,
   PHASE_CRUISING,
   PHASE_ORBITING,
@@ -28,8 +28,8 @@ function runUntilArrival(startState, targetLightSpeedMultiple, frameSeconds = FR
     const previous = state;
     const result = advanceVoyage(state, targetLightSpeedMultiple, frameSeconds);
     state = result.state;
-    frames.push({ previous, state, arrivedAtPlanetId: result.arrivedAtPlanetId });
-    if (result.arrivedAtPlanetId) return { state, frames };
+    frames.push({ previous, state, arrivedAtStopId: result.arrivedAtStopId });
+    if (result.arrivedAtStopId) return { state, frames };
   }
   throw new Error("no arrival");
 }
@@ -48,13 +48,13 @@ test("voyage starts stopped at the departure position with Mercury next", () => 
   const state = createVoyageState();
   assert.equal(state.positionKm, departurePositionKm());
   assert.equal(state.lightSpeedMultiple, 0);
-  assert.equal(nextStopPlanet(state).id, "mercury");
+  assert.equal(nextStop(state).id, "mercury");
 });
 
 test("a stopped voyage does not move", () => {
   const result = advanceVoyage(createVoyageState(), 0, FRAME_SECONDS);
   assert.equal(result.state.positionKm, departurePositionKm());
-  assert.equal(result.arrivedAtPlanetId, null);
+  assert.equal(result.arrivedAtStopId, null);
 });
 
 for (const cruiseC of CRUISE_STEPS_C) {
@@ -64,7 +64,7 @@ for (const cruiseC of CRUISE_STEPS_C) {
     for (let planetCount = 0; planetCount < PLANETS.length; planetCount += 1) {
       const run = runUntilArrival(state, cruiseC);
       state = run.state;
-      arrivals.push(run.frames.at(-1).arrivedAtPlanetId);
+      arrivals.push(run.frames.at(-1).arrivedAtStopId);
       assert.equal(state.positionKm, orbitPositionKm(PLANETS[planetCount]));
       assert.equal(state.phase, PHASE_ORBITING);
       assert.equal(state.lightSpeedMultiple, 0);
@@ -89,7 +89,7 @@ test("a settled 1000c frame that would jump a whole gap still brakes at the orbi
   const state = { ...settledCruiseState(1000, startKm), nextStopIndex: 4 };
   const run = runUntilArrival(state, 1000);
   assert.equal(run.state.positionKm, orbitPositionKm(jupiter));
-  assert.equal(run.frames.at(-1).arrivedAtPlanetId, "jupiter");
+  assert.equal(run.frames.at(-1).arrivedAtStopId, "jupiter");
 });
 
 test("speed is continuous when braking begins", () => {
@@ -144,15 +144,15 @@ test("a visited planet does not retrigger after departure", () => {
   let state = createVoyageState();
   const first = runUntilArrival(state, 10);
   state = first.state;
-  assert.equal(first.frames.at(-1).arrivedAtPlanetId, "mercury");
+  assert.equal(first.frames.at(-1).arrivedAtStopId, "mercury");
   for (let frameIndex = 0; frameIndex < 20; frameIndex += 1) {
     const result = advanceVoyage(state, 0.01, FRAME_SECONDS);
     state = result.state;
-    assert.equal(result.arrivedAtPlanetId, null);
+    assert.equal(result.arrivedAtStopId, null);
   }
   assert.equal(state.phase, PHASE_CRUISING);
   assert.ok(state.positionKm > orbitPositionKm(PLANETS[0]));
-  assert.equal(nextStopPlanet(state).id, "venus");
+  assert.equal(nextStop(state).id, "venus");
 });
 
 test("departure from orbit works and arrives at the following planet", () => {
@@ -161,7 +161,7 @@ test("departure from orbit works and arrives at the following planet", () => {
   const held = advanceVoyage(first.state, 0, FRAME_SECONDS);
   assert.equal(held.state.positionKm, first.state.positionKm);
   const second = runUntilArrival(first.state, 10);
-  assert.equal(second.frames.at(-1).arrivedAtPlanetId, "venus");
+  assert.equal(second.frames.at(-1).arrivedAtStopId, "venus");
   assert.equal(second.state.positionKm, orbitPositionKm(PLANETS[1]));
 });
 
@@ -184,7 +184,7 @@ test("after Neptune, cruising brakes to a stop at the edge of the map", () => {
     nextStopIndex: PLANETS.length,
   };
   const { state: arrived, frames } = runUntilArrival(state, 1000);
-  assert.equal(frames.at(-1).arrivedAtPlanetId, "edge");
+  assert.equal(frames.at(-1).arrivedAtStopId, "edge");
   assert.equal(arrived.positionKm, EDGE_OF_THE_MAP_KM);
   assert.equal(arrived.phase, PHASE_ORBITING);
 });

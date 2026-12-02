@@ -8,7 +8,7 @@ import {
   jumpToNextStop,
   canStartAutopilot,
   hasReachedEdge,
-  nextStopPlanet,
+  nextStop,
   orbitPositionKm,
   autopilotDurationSeconds,
   easeInOutQuint,
@@ -38,7 +38,7 @@ function runAutopilot(startState) {
   for (let frameIndex = 0; frameIndex < MAX_FRAMES; frameIndex += 1) {
     const result = advanceVoyage(state, 0, FRAME_SECONDS);
     state = result.state;
-    if (result.arrivedAtPlanetId) return { state, arrivedId: result.arrivedAtPlanetId, speeds, frames: frameIndex + 1 };
+    if (result.arrivedAtStopId) return { state, arrivedId: result.arrivedAtStopId, speeds, frames: frameIndex + 1 };
     speeds.push(state.lightSpeedMultiple);
   }
   throw new Error("autopilot never arrived");
@@ -121,7 +121,7 @@ test("after cancelling at speed, braking still catches the planet", () => {
   for (let frameIndex = 0; frameIndex < MAX_FRAMES && !arrivedId; frameIndex += 1) {
     const result = advanceVoyage(state, targetMultiple, FRAME_SECONDS);
     state = result.state;
-    arrivedId = result.arrivedAtPlanetId;
+    arrivedId = result.arrivedAtStopId;
     sawBraking ||= state.phase === PHASE_BRAKING;
   }
   assert.equal(arrivedId, "mercury");
@@ -148,7 +148,7 @@ test("repeated Next stop visits eight planets then the edge, in order", () => {
   assert.deepEqual(visited, [...PLANETS.map((planet) => planet.id), "edge"]);
   assert.equal(visited.length, 9);
   assert.ok(hasReachedEdge(state));
-  assert.equal(nextStopPlanet(state), null);
+  assert.equal(nextStop(state), null);
 });
 
 test("autopilot is ignored while braking, on autopilot and after the edge", () => {
@@ -159,19 +159,19 @@ test("autopilot is ignored while braking, on autopilot and after the edge", () =
   assert.equal(canStartAutopilot(running), false);
   const atEdge = { ...base, phase: PHASE_ORBITING, nextStopIndex: STOPS.length };
   assert.equal(startAutopilot(atEdge), atEdge);
-  assert.equal(jumpToNextStop(atEdge).arrivedAtPlanetId, null);
+  assert.equal(jumpToNextStop(atEdge).arrivedAtStopId, null);
 });
 
 test("throttling up does nothing at the edge", () => {
   const atEdge = { ...createVoyageState(), phase: PHASE_ORBITING, nextStopIndex: STOPS.length, positionKm: EDGE_OF_THE_MAP_KM };
   const result = advanceVoyage(atEdge, 1000, 1);
   assert.equal(result.state, atEdge);
-  assert.equal(result.arrivedAtPlanetId, null);
+  assert.equal(result.arrivedAtStopId, null);
 });
 
 test("the reduced motion cut arrives in one step", () => {
   const result = jumpToNextStop(createVoyageState());
-  assert.equal(result.arrivedAtPlanetId, "mercury");
+  assert.equal(result.arrivedAtStopId, "mercury");
   assert.equal(result.state.phase, PHASE_ORBITING);
   assert.equal(result.state.positionKm, orbitPositionKm(PLANETS[0]));
   assert.equal(result.state.lightSpeedMultiple, 0);
@@ -182,7 +182,7 @@ test("the cut visits every stop in order", () => {
   const visited = [];
   while (canStartAutopilot(state)) {
     const result = jumpToNextStop(state);
-    visited.push(result.arrivedAtPlanetId);
+    visited.push(result.arrivedAtStopId);
     state = result.state;
   }
   assert.deepEqual(visited, [...PLANETS.map((planet) => planet.id), "edge"]);

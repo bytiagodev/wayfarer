@@ -1,5 +1,5 @@
 import { MESSAGES } from "./data/planets.js";
-import { nextStopPlanet } from "./arrival.js";
+import { nextStop } from "./arrival.js";
 import { formatDistanceFromSun, formatNextStop, formatSpeed, formatSunlightAge } from "./format.js";
 
 export const HUD_REFRESH_INTERVAL_SECONDS = 0.1;
@@ -29,7 +29,7 @@ export function createHud({ hudElement, announcerElement }) {
     if (secondsSinceRefresh < HUD_REFRESH_INTERVAL_SECONDS) return;
     secondsSinceRefresh = 0;
     writeDistanceFromSun(formatDistanceFromSun(voyage.positionKm));
-    writeNextStop(formatNextStop(nextStopPlanet(voyage), voyage.positionKm));
+    writeNextStop(formatNextStop(nextStop(voyage), voyage.positionKm));
     writeSpeed(formatSpeed(lightSpeedMultiple));
     writeSunlight(formatSunlightAge(voyage.positionKm));
   }

@@ -37,10 +37,9 @@ export const AUTOPILOT_LONG_DURATION_SECONDS = 9;
 
 export function orbitPositionKm(stop) {
   if (stop.isEdge) return stop.distanceFromSunKm;
-  const planet = stop;
-  const radiusPx = bodyDiameterPx(planet.diameterKm) / 2;
-  const standOffPx = visualExtentRadiusPx(planet.id, radiusPx) + ORBIT_MARGIN_PX + SHIP_WIDTH_PX / 2;
-  return planet.distanceFromSunKm - standOffPx * KM_PER_PIXEL;
+  const radiusPx = bodyDiameterPx(stop.diameterKm) / 2;
+  const standOffPx = visualExtentRadiusPx(stop.id, radiusPx) + ORBIT_MARGIN_PX + SHIP_WIDTH_PX / 2;
+  return stop.distanceFromSunKm - standOffPx * KM_PER_PIXEL;
 }
 
 export function easeOutCubic(progress) {
@@ -94,7 +93,7 @@ export function createVoyageState() {
   };
 }
 
-export function nextStopPlanet(state) {
+export function nextStop(state) {
   return STOPS[state.nextStopIndex] ?? null;
 }
 
@@ -103,7 +102,7 @@ export function hasReachedEdge(state) {
 }
 
 export function canStartAutopilot(state) {
-  const stop = nextStopPlanet(state);
+  const stop = nextStop(state);
   if (!stop) return false;
   return state.phase === PHASE_CRUISING || state.phase === PHASE_ORBITING;
 }
@@ -111,10 +110,10 @@ export function canStartAutopilot(state) {
 export const PRELOAD_DISTANCE_KM = 30_000_000;
 
 export function shouldPreloadNextStop(state) {
-  const planet = nextStopPlanet(state);
-  if (!planet || state.phase === PHASE_ORBITING) return false;
+  const stop = nextStop(state);
+  if (!stop || state.phase === PHASE_ORBITING) return false;
   if (state.phase === PHASE_BRAKING) return true;
-  return orbitPositionKm(planet) - state.positionKm <= PRELOAD_DISTANCE_KM;
+  return orbitPositionKm(stop) - state.positionKm <= PRELOAD_DISTANCE_KM;
 }
 
 function arriveAt(state, stop) {
@@ -127,18 +126,18 @@ function arriveAt(state, stop) {
       brake: null,
       autopilot: null,
     },
-    arrivedAtPlanetId: stop.id,
+    arrivedAtStopId: stop.id,
   };
 }
 
 export function jumpToNextStop(state) {
-  if (!canStartAutopilot(state)) return { state, arrivedAtPlanetId: null };
-  return arriveAt(state, nextStopPlanet(state));
+  if (!canStartAutopilot(state)) return { state, arrivedAtStopId: null };
+  return arriveAt(state, nextStop(state));
 }
 
 export function startAutopilot(state) {
   if (!canStartAutopilot(state)) return state;
-  const distanceKm = orbitPositionKm(nextStopPlanet(state)) - state.positionKm;
+  const distanceKm = orbitPositionKm(nextStop(state)) - state.positionKm;
   if (!(distanceKm > 0)) return state;
   return {
     ...state,
@@ -159,7 +158,7 @@ export function cancelAutopilot(state) {
 }
 
 function advanceAutopilot(state, deltaSeconds) {
-  const stop = nextStopPlanet(state);
+  const stop = nextStop(state);
   const { startKm, distanceKm, durationSeconds, elapsedSeconds } = state.autopilot;
   const nextElapsedSeconds = elapsedSeconds + deltaSeconds;
   if (nextElapsedSeconds >= durationSeconds) return arriveAt(state, stop);
@@ -173,15 +172,15 @@ function advanceAutopilot(state, deltaSeconds) {
       lightSpeedMultiple: kmPerSecondToLightSpeedMultiple(speedKmPerSecond),
       autopilot: { ...state.autopilot, elapsedSeconds: nextElapsedSeconds },
     },
-    arrivedAtPlanetId: null,
+    arrivedAtStopId: null,
   };
 }
 
 function advanceBraking(state, deltaSeconds) {
-  const planet = STOPS[state.nextStopIndex];
+  const stop = STOPS[state.nextStopIndex];
   const { startKm, distanceKm, durationSeconds, elapsedSeconds } = state.brake;
   const nextElapsedSeconds = elapsedSeconds + deltaSeconds;
-  if (nextElapsedSeconds >= durationSeconds) return arriveAt(state, planet);
+  if (nextElapsedSeconds >= durationSeconds) return arriveAt(state, stop);
 
   const progress = nextElapsedSeconds / durationSeconds;
   const speedKmPerSecond = (distanceKm * easeOutCubicSlope(progress)) / durationSeconds;
@@ -192,7 +191,7 @@ function advanceBraking(state, deltaSeconds) {
       lightSpeedMultiple: kmPerSecondToLightSpeedMultiple(speedKmPerSecond),
       brake: { ...state.brake, elapsedSeconds: nextElapsedSeconds },
     },
-    arrivedAtPlanetId: null,
+    arrivedAtStopId: null,
   };
 }
 
@@ -218,11 +217,11 @@ function advanceCruising(state, targetLightSpeedMultiple, deltaSeconds) {
   );
   const speedKmPerSecond = lightSpeedMultipleToKmPerSecond(lightSpeedMultiple);
   const travelKm = speedKmPerSecond * deltaSeconds;
-  const planet = nextStopPlanet(state);
+  const stop = nextStop(state);
 
-  if (planet) {
-    const remainingKm = orbitPositionKm(planet) - state.positionKm;
-    if (remainingKm <= 0) return arriveAt(state, planet);
+  if (stop) {
+    const remainingKm = orbitPositionKm(stop) - state.positionKm;
+    if (remainingKm <= 0) return arriveAt(state, stop);
     if (speedKmPerSecond > 0 && travelKm >= remainingKm - brakeStartRemainingKm(speedKmPerSecond)) {
       const braking = beginBraking(state, speedKmPerSecond, remainingKm);
       return advanceBraking(braking, deltaSeconds);
@@ -231,16 +230,16 @@ function advanceCruising(state, targetLightSpeedMultiple, deltaSeconds) {
 
   return {
     state: { ...state, positionKm: state.positionKm + travelKm, lightSpeedMultiple },
-    arrivedAtPlanetId: null,
+    arrivedAtStopId: null,
   };
 }
 
 export function advanceVoyage(state, targetLightSpeedMultiple, deltaSeconds) {
   if (state.phase === PHASE_BRAKING) return advanceBraking(state, deltaSeconds);
   if (state.phase === PHASE_AUTOPILOT) return advanceAutopilot(state, deltaSeconds);
-  if (hasReachedEdge(state)) return { state, arrivedAtPlanetId: null };
+  if (hasReachedEdge(state)) return { state, arrivedAtStopId: null };
   if (state.phase === PHASE_ORBITING && !(targetLightSpeedMultiple > 0)) {
-    return { state, arrivedAtPlanetId: null };
+    return { state, arrivedAtStopId: null };
   }
   const cruisingState = state.phase === PHASE_ORBITING ? { ...state, phase: PHASE_CRUISING } : state;
   return advanceCruising(cruisingState, targetLightSpeedMultiple, deltaSeconds);

@@ -74,11 +74,11 @@ function buildDataList(planet) {
 const EDGE_CARD_ID = "edge";
 
 export function createCard({ cardElement, announcerElement, onStartOver }) {
-  let openPlanetId = null;
+  let openCardId = null;
 
   function close() {
-    if (openPlanetId === null) return;
-    openPlanetId = null;
+    if (openCardId === null) return;
+    openCardId = null;
     cardElement.classList.remove("card--open");
     cardElement.inert = true;
     cardElement.setAttribute("aria-hidden", "true");
@@ -112,7 +112,7 @@ export function createCard({ cardElement, announcerElement, onStartOver }) {
     );
 
     preloadPlanetImage(planetId).then((image) => {
-      if (!image || openPlanetId !== planetId || !imageSlot.isConnected) return;
+      if (!image || openCardId !== planetId || !imageSlot.isConnected) return;
       imageSlot.replaceChildren(image, createElement("p", "card__image-credit", planet.image.credit));
       imageSlot.hidden = false;
     });
@@ -123,7 +123,7 @@ export function createCard({ cardElement, announcerElement, onStartOver }) {
     cardElement.inert = false;
     cardElement.removeAttribute("aria-hidden");
     cardElement.classList.add("card--open");
-    openPlanetId = planetId;
+    openCardId = planetId;
     announcerElement.textContent = `Arrived at ${planet.name}.`;
   }
 
@@ -147,18 +147,17 @@ export function createCard({ cardElement, announcerElement, onStartOver }) {
     cardElement.inert = false;
     cardElement.removeAttribute("aria-hidden");
     cardElement.classList.add("card--open");
-    openPlanetId = EDGE_CARD_ID;
+    openCardId = EDGE_CARD_ID;
     announcerElement.textContent = "Reached the edge of the map.";
     startOverButton.focus({ preventScroll: true });
   }
 
   window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && openPlanetId !== EDGE_CARD_ID) close();
+    if (event.key === "Escape" && openCardId !== EDGE_CARD_ID) close();
   });
-
 
   cardElement.inert = true;
   cardElement.setAttribute("aria-hidden", "true");
 
-  return { open, openEdgeNote, close, isOpen: () => openPlanetId !== null };
+  return { open, openEdgeNote, close, isOpen: () => openCardId !== null };
 }

@@ -10,7 +10,7 @@ import {
   advanceVoyage,
   createVoyageState,
   shouldPreloadNextStop,
-  nextStopPlanet,
+  nextStop,
   canStartAutopilot,
   startAutopilot,
   cancelAutopilot,
@@ -38,6 +38,8 @@ import {
   isTypingTarget,
 } from "./throttle.js";
 
+const AUTOPILOT_READOUT = "Autopilot";
+
 const spaceColor = getComputedStyle(document.documentElement)
   .getPropertyValue("--color-space")
   .trim();
@@ -56,7 +58,6 @@ const throttleDownButton = document.getElementById("throttle-down");
 const throttleUpButton = document.getElementById("throttle-up");
 const throttleReadout = document.getElementById("throttle-readout");
 const nextStopButton = document.getElementById("next-stop");
-const AUTOPILOT_READOUT = "Autopilot";
 
 let throttleIndex = INITIAL_THROTTLE_INDEX;
 let voyage = createVoyageState();
@@ -81,9 +82,9 @@ const hud = createHud({
 
 const ribbon = createRibbon({ hudElement });
 
-function onArrival(planetId) {
-  if (planetId === EDGE_STOP_ID) card.openEdgeNote();
-  else card.open(planetId);
+function onArrival(stopId) {
+  if (stopId === EDGE_STOP_ID) card.openEdgeNote();
+  else card.open(stopId);
 }
 
 function refreshControls() {
@@ -164,11 +165,11 @@ function update(deltaSeconds) {
   voyage = result.state;
   camera.positionKm = voyage.positionKm;
   currentLightSpeedMultiple = voyage.lightSpeedMultiple;
-  if (result.arrivedAtPlanetId) {
+  if (result.arrivedAtStopId) {
     setThrottleIndex(0);
-    onArrival(result.arrivedAtPlanetId);
+    onArrival(result.arrivedAtStopId);
   }
-  if (shouldPreloadNextStop(voyage)) preloadPlanetImage(nextStopPlanet(voyage).id);
+  if (shouldPreloadNextStop(voyage)) preloadPlanetImage(nextStop(voyage).id);
   const detection = detectVoyageEvents(
     voyageEventsState,
     previousPositionKm,
