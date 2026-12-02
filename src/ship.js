@@ -1,5 +1,5 @@
-export const SHIP_WIDTH_PX = 76;
 export const SHIP_SPRITE_WIDTH_PX = 76;
+export const SHIP_WIDTH_PX = SHIP_SPRITE_WIDTH_PX;
 export const SHIP_SPRITE_HEIGHT_PX = 42;
 export const SHIP_SPRITE_URL = "assets/ship/ship.webp";
 export const BOB_AMPLITUDE_PX = 3;
