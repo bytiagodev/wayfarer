@@ -30,3 +30,8 @@ export function bodyDiameterPx(diameterKm) {
 }
 
 export const KM_PER_PIXEL = 35_000;
+
+const NEPTUNE_ID = "neptune";
+const EDGE_PADDING_RATIO = 1.03;
+const NEPTUNE_DISTANCE_KM = PLANETS.find((planet) => planet.id === NEPTUNE_ID).distanceFromSunKm;
+export const EDGE_OF_THE_MAP_KM = NEPTUNE_DISTANCE_KM * EDGE_PADDING_RATIO;

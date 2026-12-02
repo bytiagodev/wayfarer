@@ -23,10 +23,13 @@
         <p id="hud-sunlight" class="hud__sunlight"></p>
         <p id="hud-message" class="hud__message" aria-hidden="true"></p>
       </div>
-      <div class="throttle" role="group" aria-label="Throttle">
-        <button id="throttle-down" class="throttle__button" type="button" aria-label="Throttle down">&minus;</button>
-        <output id="throttle-readout" class="throttle__readout" aria-live="off">Stopped</output>
-        <button id="throttle-up" class="throttle__button" type="button" aria-label="Throttle up">+</button>
+      <div class="controls">
+        <div class="throttle" role="group" aria-label="Throttle">
+          <button id="throttle-down" class="throttle__button" type="button" aria-label="Throttle down">&minus;</button>
+          <output id="throttle-readout" class="throttle__readout" aria-live="off">Stopped</output>
+          <button id="throttle-up" class="throttle__button" type="button" aria-label="Throttle up">+</button>
+        </div>
+        <button id="next-stop" class="throttle__button throttle__button--wide" type="button">Next stop</button>
       </div>
     </div>
     <aside id="card" class="card"></aside>

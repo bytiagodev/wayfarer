@@ -11,8 +11,15 @@ import {
   createVoyageState,
   shouldPreloadNextStop,
   nextStopPlanet,
+  canStartAutopilot,
+  startAutopilot,
+  cancelAutopilot,
+  jumpToNextStop,
+  hasReachedEdge,
+  EDGE_STOP_ID,
   PHASE_BRAKING,
   PHASE_ORBITING,
+  PHASE_AUTOPILOT,
 } from "./arrival.js";
 import { createCard, preloadPlanetImage } from "./card.js";
 import { createHud } from "./hud.js";
@@ -24,6 +31,7 @@ import {
   stepDown,
   canStepUp,
   canStepDown,
+  nearestStepIndex,
   targetLightSpeedMultiple,
   formatThrottleStep,
   speedLevel,
@@ -47,6 +55,8 @@ reducedMotionQuery.addEventListener("change", (event) => {
 const throttleDownButton = document.getElementById("throttle-down");
 const throttleUpButton = document.getElementById("throttle-up");
 const throttleReadout = document.getElementById("throttle-readout");
+const nextStopButton = document.getElementById("next-stop");
+const AUTOPILOT_READOUT = "Autopilot";
 
 let throttleIndex = INITIAL_THROTTLE_INDEX;
 let voyage = createVoyageState();
@@ -54,10 +64,12 @@ let voyageEventsState = createVoyageEventsState();
 let currentLightSpeedMultiple = 0;
 let starScrollPx = 0;
 let elapsedSeconds = 0;
+let nextStopRequested = false;
 
 const card = createCard({
   cardElement: document.getElementById("card"),
   announcerElement: document.getElementById("announcer"),
+  onStartOver: startOver,
 });
 
 const hudElement = document.getElementById("hud");
@@ -70,33 +82,74 @@ const hud = createHud({
 const ribbon = createRibbon({ hudElement });
 
 function onArrival(planetId) {
-  card.open(planetId);
+  if (planetId === EDGE_STOP_ID) card.openEdgeNote();
+  else card.open(planetId);
+}
+
+function refreshControls() {
+  const atEdge = hasReachedEdge(voyage);
+  throttleReadout.textContent =
+    voyage.phase === PHASE_AUTOPILOT ? AUTOPILOT_READOUT : formatThrottleStep(throttleIndex);
+  throttleDownButton.disabled = !canStepDown(throttleIndex);
+  throttleUpButton.disabled = atEdge || !canStepUp(throttleIndex);
+  nextStopButton.disabled = atEdge;
 }
 
 function setThrottleIndex(nextIndex) {
   throttleIndex = nextIndex;
-  throttleReadout.textContent = formatThrottleStep(throttleIndex);
-  throttleDownButton.disabled = !canStepDown(throttleIndex);
-  throttleUpButton.disabled = !canStepUp(throttleIndex);
+  refreshControls();
 }
 
-function requestThrottleChange(nextIndex) {
-  if (voyage.phase === PHASE_BRAKING) return;
+function requestThrottleChange(direction) {
+  if (voyage.phase === PHASE_BRAKING || hasReachedEdge(voyage)) return;
+  if (voyage.phase === PHASE_AUTOPILOT) {
+    voyage = cancelAutopilot(voyage);
+    throttleIndex = nearestStepIndex(voyage.lightSpeedMultiple);
+  }
+  const nextIndex = direction > 0 ? stepUp(throttleIndex) : stepDown(throttleIndex);
   if (voyage.phase === PHASE_ORBITING && nextIndex > throttleIndex) card.close();
   setThrottleIndex(nextIndex);
 }
 
-throttleUpButton.addEventListener("click", () => requestThrottleChange(stepUp(throttleIndex)));
-throttleDownButton.addEventListener("click", () => requestThrottleChange(stepDown(throttleIndex)));
+function requestNextStop() {
+  nextStopRequested = true;
+}
+
+function startOver() {
+  voyage = createVoyageState();
+  voyageEventsState = createVoyageEventsState();
+  currentLightSpeedMultiple = 0;
+  nextStopRequested = false;
+  camera.positionKm = voyage.positionKm;
+  card.close();
+  setThrottleIndex(INITIAL_THROTTLE_INDEX);
+}
+
+function consumeNextStopRequest() {
+  nextStopRequested = false;
+  if (!canStartAutopilot(voyage)) return null;
+  if (voyage.phase === PHASE_ORBITING) card.close();
+  if (reducedMotion) return jumpToNextStop(voyage);
+  voyage = startAutopilot(voyage);
+  refreshControls();
+  return null;
+}
+
+throttleUpButton.addEventListener("click", () => requestThrottleChange(1));
+throttleDownButton.addEventListener("click", () => requestThrottleChange(-1));
+nextStopButton.addEventListener("click", requestNextStop);
 
 window.addEventListener("keydown", (event) => {
   if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
   if (isTypingTarget(document.activeElement)) return;
   if (event.key === "ArrowUp" || event.key === "w" || event.key === "W") {
-    requestThrottleChange(stepUp(throttleIndex));
+    requestThrottleChange(1);
     event.preventDefault();
   } else if (event.key === "ArrowDown" || event.key === "s" || event.key === "S") {
-    requestThrottleChange(stepDown(throttleIndex));
+    requestThrottleChange(-1);
+    event.preventDefault();
+  } else if (event.key === "n" || event.key === "N") {
+    requestNextStop();
     event.preventDefault();
   }
 });
@@ -106,7 +159,8 @@ setThrottleIndex(throttleIndex);
 function update(deltaSeconds) {
   elapsedSeconds += deltaSeconds;
   const previousPositionKm = voyage.positionKm;
-  const result = advanceVoyage(voyage, targetLightSpeedMultiple(throttleIndex), deltaSeconds);
+  const jumpResult = nextStopRequested ? consumeNextStopRequest() : null;
+  const result = jumpResult ?? advanceVoyage(voyage, targetLightSpeedMultiple(throttleIndex), deltaSeconds);
   voyage = result.state;
   camera.positionKm = voyage.positionKm;
   currentLightSpeedMultiple = voyage.lightSpeedMultiple;

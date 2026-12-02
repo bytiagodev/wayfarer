@@ -93,16 +93,22 @@ body {
 }
 
 /* Throttle */
-.throttle {
+.controls {
   position: absolute;
   left: 50%;
   bottom: max(20px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
   pointer-events: auto;
   font-family: var(--font-data);
+}
+
+.throttle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .throttle__button {
@@ -123,6 +129,14 @@ body {
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
+}
+
+.throttle__button--wide {
+  width: auto;
+  min-width: 44px;
+  padding: 0 16px;
+  font-size: 14px;
+  white-space: nowrap;
 }
 
 .throttle__button:hover:not(:disabled) {
@@ -243,6 +257,31 @@ body {
 }
 
 /* Card data */
+.card__action {
+  min-height: 44px;
+  margin-top: 16px;
+  padding: 0 20px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 8px;
+  background: var(--color-card-background);
+  color: var(--color-hud-text);
+  font-family: var(--font-data);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.card__action:hover {
+  border-color: var(--color-hud-accent);
+  color: var(--color-heading);
+}
+
+.card__action:focus-visible {
+  outline: 2px solid var(--color-hud-accent);
+  outline-offset: 2px;
+}
+
 .card__image-slot {
   margin-top: 16px;
 }

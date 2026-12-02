@@ -30,6 +30,21 @@ export function canStepDown(stepIndex) {
   return stepIndex > 0;
 }
 
+export function nearestStepIndex(lightSpeedMultiple) {
+  const speedLog10 = lightSpeedMultiple > 0 ? Math.log10(lightSpeedMultiple) : STOPPED_LOG10_FLOOR;
+  let nearestIndex = 0;
+  let nearestGap = Infinity;
+  THROTTLE_STEPS_C.forEach((stepMultiple, stepIndex) => {
+    const stepLog10 = stepMultiple > 0 ? Math.log10(stepMultiple) : STOPPED_LOG10_FLOOR;
+    const gap = Math.abs(stepLog10 - speedLog10);
+    if (gap < nearestGap) {
+      nearestGap = gap;
+      nearestIndex = stepIndex;
+    }
+  });
+  return nearestIndex;
+}
+
 export function targetLightSpeedMultiple(stepIndex) {
   return THROTTLE_STEPS_C[Math.max(0, Math.min(THROTTLE_STEPS_C.length - 1, stepIndex))];
 }

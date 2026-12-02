@@ -1,4 +1,4 @@
-import { PLANETS } from "./data/planets.js";
+import { PLANETS, MESSAGES } from "./data/planets.js";
 import {
   formatDistanceFromSun,
   formatDiameter,
@@ -71,7 +71,9 @@ function buildDataList(planet) {
   return list;
 }
 
-export function createCard({ cardElement, announcerElement }) {
+const EDGE_CARD_ID = "edge";
+
+export function createCard({ cardElement, announcerElement, onStartOver }) {
   let openPlanetId = null;
 
   function close() {
@@ -125,12 +127,38 @@ export function createCard({ cardElement, announcerElement }) {
     announcerElement.textContent = `Arrived at ${planet.name}.`;
   }
 
+  function openEdgeNote() {
+    const heading = createElement("h2", "card__heading", "Edge of the map");
+    heading.id = "card-heading";
+
+    const header = createElement("header", "card__header");
+    header.append(heading);
+
+    const copy = createElement("div", "card__copy");
+    for (const line of MESSAGES.edgeOfTheMap) copy.append(createElement("p", "card__line", line));
+
+    const startOverButton = createElement("button", "card__action", "Start over");
+    startOverButton.type = "button";
+    startOverButton.addEventListener("click", () => onStartOver());
+
+    cardElement.replaceChildren(header, copy, startOverButton);
+    cardElement.setAttribute("aria-labelledby", heading.id);
+    cardElement.scrollTop = 0;
+    cardElement.inert = false;
+    cardElement.removeAttribute("aria-hidden");
+    cardElement.classList.add("card--open");
+    openPlanetId = EDGE_CARD_ID;
+    announcerElement.textContent = "Reached the edge of the map.";
+    startOverButton.focus({ preventScroll: true });
+  }
+
   window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") close();
+    if (event.key === "Escape" && openPlanetId !== EDGE_CARD_ID) close();
   });
+
 
   cardElement.inert = true;
   cardElement.setAttribute("aria-hidden", "true");
 
-  return { open, close, isOpen: () => openPlanetId !== null };
+  return { open, openEdgeNote, close, isOpen: () => openPlanetId !== null };
 }

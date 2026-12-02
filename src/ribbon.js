@@ -1,11 +1,9 @@
 import { PLANETS } from "./data/planets.js";
+import { EDGE_OF_THE_MAP_KM } from "./scale.js";
 
-const NEPTUNE_ID = "neptune";
-const RIBBON_END_PADDING_RATIO = 1.03;
 const RIBBON_DOT_MIN_FRACTION_CHANGE = 0.0005;
 
-const neptune = PLANETS.find((planet) => planet.id === NEPTUNE_ID);
-export const RIBBON_END_KM = neptune.distanceFromSunKm * RIBBON_END_PADDING_RATIO;
+export const RIBBON_END_KM = EDGE_OF_THE_MAP_KM;
 
 export function ribbonFraction(positionKm) {
   const fraction = positionKm / RIBBON_END_KM;

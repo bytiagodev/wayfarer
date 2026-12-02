@@ -14,7 +14,7 @@ import {
 import { PLANETS } from "../src/data/planets.js";
 import { departurePositionKm } from "../src/sun.js";
 import { visualExtentRadiusPx } from "../src/planets.js";
-import { bodyDiameterPx, lightSpeedMultipleToKmPerSecond, KM_PER_PIXEL } from "../src/scale.js";
+import { bodyDiameterPx, lightSpeedMultipleToKmPerSecond, KM_PER_PIXEL, EDGE_OF_THE_MAP_KM } from "../src/scale.js";
 import { SHIP_WIDTH_PX } from "../src/ship.js";
 
 const FRAME_SECONDS = 0.1;
@@ -175,21 +175,16 @@ test("the orbit point keeps the ship clear of the planet's visual extent", () =>
   }
 });
 
-test("after Neptune cruising continues freely", () => {
+test("after Neptune, cruising brakes to a stop at the edge of the map", () => {
   const neptune = PLANETS.at(-1);
   const state = {
+    ...createVoyageState(),
     phase: PHASE_ORBITING,
     positionKm: orbitPositionKm(neptune),
-    lightSpeedMultiple: 0,
     nextStopIndex: PLANETS.length,
-    brake: null,
   };
-  let next = state;
-  for (let frameIndex = 0; frameIndex < 100; frameIndex += 1) {
-    const result = advanceVoyage(next, 1000, FRAME_SECONDS);
-    assert.equal(result.arrivedAtPlanetId, null);
-    next = result.state;
-  }
-  assert.ok(next.positionKm > orbitPositionKm(neptune));
-  assert.equal(next.phase, PHASE_CRUISING);
+  const { state: arrived, frames } = runUntilArrival(state, 1000);
+  assert.equal(frames.at(-1).arrivedAtPlanetId, "edge");
+  assert.equal(arrived.positionKm, EDGE_OF_THE_MAP_KM);
+  assert.equal(arrived.phase, PHASE_ORBITING);
 });
