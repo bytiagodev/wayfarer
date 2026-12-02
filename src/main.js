@@ -16,6 +16,7 @@ import {
 } from "./arrival.js";
 import { createCard, preloadPlanetImage } from "./card.js";
 import { createHud } from "./hud.js";
+import { createRibbon } from "./ribbon.js";
 import { createVoyageEventsState, detectVoyageEvents } from "./voyageEvents.js";
 import {
   INITIAL_THROTTLE_INDEX,
@@ -59,10 +60,14 @@ const card = createCard({
   announcerElement: document.getElementById("announcer"),
 });
 
+const hudElement = document.getElementById("hud");
+
 const hud = createHud({
-  hudElement: document.getElementById("hud"),
+  hudElement,
   announcerElement: document.getElementById("announcer"),
 });
+
+const ribbon = createRibbon({ hudElement });
 
 function onArrival(planetId) {
   card.open(planetId);
@@ -119,6 +124,7 @@ function update(deltaSeconds) {
   voyageEventsState = detection.state;
   for (const eventId of detection.events) hud.showMessage(eventId);
   hud.update(voyage, currentLightSpeedMultiple, deltaSeconds);
+  ribbon.update(voyage.positionKm);
   starScrollPx += starScrollSpeedPxPerSecond(currentLightSpeedMultiple) * deltaSeconds;
 }
 

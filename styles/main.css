@@ -415,6 +415,46 @@ body {
   }
 }
 
+/* Ribbon */
+.ribbon {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 6px;
+  height: 8px;
+  pointer-events: none;
+}
+
+.ribbon__line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--color-hud-text);
+  opacity: 0.3;
+}
+
+.ribbon__tick {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 8px;
+  background: var(--color-hud-text);
+  opacity: 0.5;
+  transform: translateX(-50%);
+}
+
+.ribbon__ship {
+  position: absolute;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-hud-accent);
+  transform: translate(-50%, -50%);
+}
+
 /* Card image */
 .card__image {
   display: block;
