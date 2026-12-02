@@ -16,7 +16,7 @@ test("every planet has an image that exists with alt text, credit and an https s
     assert.ok(alt.trim().length > 0, `${planet.id} alt`);
     assert.ok(credit.trim().length > 0, `${planet.id} credit`);
     assert.match(sourceUrl, /^https:\/\//, `${planet.id} sourceUrl`);
-    assert.ok(!/—/.test(alt + credit), `${planet.id} dash`);
+    assert.ok(!(alt + credit).includes(String.fromCharCode(0x2014)), `${planet.id} dash`);
   }
 });
 
