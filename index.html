@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="A true-scale voyage across the solar system. Distances are real, planets are enlarged, and space is mostly space.">
   <meta name="theme-color" content="#05060a">
   <meta property="og:title" content="Wayfarer">
@@ -28,7 +28,8 @@
 </head>
 <body>
   <main class="stage">
-    <canvas id="space" class="space" aria-label="Solar system voyage"></canvas>
+    <h1 class="visually-hidden">Wayfarer</h1>
+    <canvas id="space" class="space" role="img" aria-label="A small ship flying from the Sun toward Neptune across a true-scale, two-dimensional view of the solar system. The same facts are in the readout and cards."></canvas>
     <div class="vignette" aria-hidden="true"></div>
     <div id="hud" class="hud">
       <div class="hud__readout">
@@ -42,11 +43,11 @@
       </div>
       <div class="controls">
         <div class="throttle" role="group" aria-label="Throttle">
-          <button id="throttle-down" class="throttle__button" type="button" aria-label="Throttle down">&minus;</button>
-          <output id="throttle-readout" class="throttle__readout" aria-live="off">Stopped</output>
+          <button id="throttle-down" class="throttle__button" type="button" aria-label="Throttle down" aria-disabled="true">&minus;</button>
+          <output id="throttle-readout" class="throttle__readout" aria-live="polite" aria-atomic="true">Stopped</output>
           <button id="throttle-up" class="throttle__button" type="button" aria-label="Throttle up">+</button>
         </div>
-        <button id="next-stop" class="throttle__button throttle__button--wide" type="button">Next stop</button>
+        <button id="next-stop" class="throttle__button throttle__button--wide" type="button" aria-disabled="false">Next stop</button>
       </div>
     </div>
     <a class="about-link" href="about.html">About</a>

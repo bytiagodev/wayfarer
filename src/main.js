@@ -3,7 +3,10 @@ import { startLoop } from "./loop.js";
 import { createStarfield, starScrollSpeedPxPerSecond } from "./starfield.js";
 import { renderPlanets } from "./planets.js";
 import { createCamera, worldToScreenX } from "./camera.js";
-import { KM_PER_PIXEL } from "./scale.js";
+import { framingTarget, easeFraming, isNarrowScreen } from "./framing.js";
+import { sessionStorageOrNull, readStoredVoyage, writeStoredVoyage, clearStoredVoyage, restoredVoyageState } from "./persistence.js";
+import { visualExtentRadiusPx } from "./planets.js";
+import { KM_PER_PIXEL, bodyDiameterPx } from "./scale.js";
 import { renderShip } from "./ship.js";
 import { renderSun, departurePositionKm } from "./sun.js";
 import {
@@ -17,6 +20,7 @@ import {
   jumpToNextStop,
   hasReachedEdge,
   EDGE_STOP_ID,
+  STOPS,
   PHASE_BRAKING,
   PHASE_ORBITING,
   PHASE_AUTOPILOT,
@@ -61,7 +65,10 @@ const throttleReadout = document.getElementById("throttle-readout");
 const nextStopButton = document.getElementById("next-stop");
 
 let throttleIndex = INITIAL_THROTTLE_INDEX;
-let voyage = createVoyageState();
+const voyageStorage = sessionStorageOrNull(window);
+const restored = readStoredVoyage(voyageStorage);
+let voyage = restored ? restoredVoyageState(restored) : createVoyageState();
+let framing = null;
 let voyageEventsState = createVoyageEventsState();
 let currentLightSpeedMultiple = 0;
 let starScrollPx = 0;
@@ -83,6 +90,8 @@ const hud = createHud({
 
 const ribbon = createRibbon({ hudElement });
 
+const topClearanceElement = hudElement.querySelector(".hud__readout");
+
 const onboarding = createOnboarding({
   hudElement,
   announcerElement: document.getElementById("announcer"),
@@ -93,13 +102,18 @@ function onArrival(stopId) {
   else card.open(stopId);
 }
 
+function setUnavailable(button, unavailable) {
+  button.setAttribute("aria-disabled", unavailable ? "true" : "false");
+}
+
 function refreshControls() {
   const atEdge = hasReachedEdge(voyage);
-  throttleReadout.textContent =
+  const readoutText =
     voyage.phase === PHASE_AUTOPILOT ? AUTOPILOT_READOUT : formatThrottleStep(throttleIndex);
-  throttleDownButton.disabled = !canStepDown(throttleIndex);
-  throttleUpButton.disabled = atEdge || !canStepUp(throttleIndex);
-  nextStopButton.disabled = atEdge;
+  if (throttleReadout.textContent !== readoutText) throttleReadout.textContent = readoutText;
+  setUnavailable(throttleDownButton, !canStepDown(throttleIndex));
+  setUnavailable(throttleUpButton, atEdge || !canStepUp(throttleIndex));
+  setUnavailable(nextStopButton, atEdge);
 }
 
 function setThrottleIndex(nextIndex) {
@@ -121,6 +135,7 @@ function requestThrottleChange(direction) {
 
 function requestNextStop() {
   onboarding.dismiss();
+  if (hasReachedEdge(voyage)) return;
   nextStopRequested = true;
 }
 
@@ -130,6 +145,7 @@ function startOver() {
   currentLightSpeedMultiple = 0;
   nextStopRequested = false;
   camera.positionKm = voyage.positionKm;
+  clearStoredVoyage(voyageStorage);
   card.close();
   setThrottleIndex(INITIAL_THROTTLE_INDEX);
   onboarding.show();
@@ -145,13 +161,21 @@ function consumeNextStopRequest() {
   return null;
 }
 
-throttleUpButton.addEventListener("click", () => requestThrottleChange(1));
-throttleDownButton.addEventListener("click", () => requestThrottleChange(-1));
-nextStopButton.addEventListener("click", requestNextStop);
+function onUnlessUnavailable(button, action) {
+  button.addEventListener("click", () => {
+    if (button.getAttribute("aria-disabled") === "true") return;
+    action();
+  });
+}
+
+onUnlessUnavailable(throttleUpButton, () => requestThrottleChange(1));
+onUnlessUnavailable(throttleDownButton, () => requestThrottleChange(-1));
+onUnlessUnavailable(nextStopButton, requestNextStop);
 
 window.addEventListener("keydown", (event) => {
   if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
   if (isTypingTarget(document.activeElement)) return;
+  if (event.target.closest?.("a, button") && (event.key === "Enter" || event.key === " ")) return;
   if (event.key === "ArrowUp" || event.key === "w" || event.key === "W") {
     requestThrottleChange(1);
     event.preventDefault();
@@ -164,8 +188,57 @@ window.addEventListener("keydown", (event) => {
   }
 });
 
+function saveVoyage() {
+  writeStoredVoyage(voyageStorage, {
+    voyage,
+    openCardId: card.openCardId(),
+    onboardingDismissed: onboarding.isDismissed(),
+  });
+}
+
+window.addEventListener("pagehide", saveVoyage);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") saveVoyage();
+});
+
+function restoreVoyage() {
+  if (restored.onboardingDismissed) onboarding.restoreDismissed();
+  else onboarding.show();
+  if (restored.openCardId === EDGE_STOP_ID) card.openEdgeNote();
+  else if (restored.openCardId) card.open(restored.openCardId);
+}
+
 setThrottleIndex(throttleIndex);
-onboarding.show();
+if (restored) restoreVoyage();
+else onboarding.show();
+
+function orbitedBody() {
+  if (voyage.phase !== PHASE_ORBITING || !card.isOpen()) return null;
+  const stop = STOPS[voyage.nextStopIndex - 1];
+  if (!stop || stop.isEdge) return null;
+  const radiusPx = bodyDiameterPx(stop.diameterKm) / 2;
+  return { distanceFromSunKm: stop.distanceFromSunKm, extentRadiusPx: visualExtentRadiusPx(stop.id, radiusPx) };
+}
+
+function updateFraming(deltaSeconds) {
+  const { width, height } = surface;
+  if (!(width > 0)) return;
+  const cardOpen = card.isOpen();
+  const asSheet = cardOpen && isNarrowScreen(width);
+  const cardElement = document.getElementById("card");
+  const target = framingTarget({
+    widthPx: width,
+    heightPx: height,
+    positionKm: voyage.positionKm,
+    kmPerPixel: KM_PER_PIXEL,
+    body: orbitedBody(),
+    cardLeftPx: cardOpen && !asSheet ? cardElement.offsetLeft : null,
+    sheetTopPx: asSheet ? cardElement.offsetTop : null,
+    topClearancePx: topClearanceElement.offsetTop + topClearanceElement.offsetHeight,
+  });
+  framing = easeFraming(framing, target, deltaSeconds, reducedMotion);
+  camera.anchorFraction = framing.anchorPx / width;
+}
 
 function update(deltaSeconds) {
   elapsedSeconds += deltaSeconds;
@@ -187,6 +260,7 @@ function update(deltaSeconds) {
     currentLightSpeedMultiple,
   );
   voyageEventsState = detection.state;
+  updateFraming(deltaSeconds);
   for (const eventId of detection.events) hud.showMessage(eventId);
   hud.update(voyage, currentLightSpeedMultiple, deltaSeconds);
   ribbon.update(voyage.positionKm);
@@ -198,6 +272,9 @@ function render() {
   context.fillStyle = spaceColor;
   context.fillRect(0, 0, width, height);
   starfield.render(context, width, height, starScrollPx, reducedMotion);
+  const verticalShiftPx = framing ? framing.centerYPx - height / 2 : 0;
+  context.save();
+  context.translate(0, verticalShiftPx);
   renderSun(context, camera, width, height);
   renderPlanets(context, camera, width, height);
   renderShip(context, {
@@ -207,6 +284,7 @@ function render() {
     timeSeconds: elapsedSeconds,
     reducedMotion,
   });
+  context.restore();
 }
 
 startLoop({ update, render });

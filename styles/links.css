@@ -1,14 +1,20 @@
 /* About link */
 .about-link {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: max(4px, calc(var(--safe-top) - 8px));
+  right: max(4px, var(--safe-right));
   z-index: 2;
-  padding: 4px 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  touch-action: manipulation;
   color: var(--color-hud-text);
   font-family: var(--font-data);
-  font-size: 12px;
-  opacity: 0.6;
+  font-size: 13px;
+  opacity: 0.85;
   pointer-events: auto;
   text-shadow: 0 0 6px rgba(5, 6, 10, 0.9), 0 1px 2px rgba(5, 6, 10, 0.9);
   transition: opacity 0.2s ease-out;
@@ -16,7 +22,7 @@
 
 @media (min-width: 641px) {
   .stage:has(.card--open) .about-link {
-    right: 408px;
+    right: 396px;
   }
 }
 
@@ -30,4 +36,10 @@
   outline: 2px solid var(--color-hud-accent);
   outline-offset: 2px;
   border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-link {
+    transition: none;
+  }
 }

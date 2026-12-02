@@ -35,5 +35,9 @@ export function createOnboarding({ hudElement, announcerElement }) {
     applyState(dismissOnboarding(state));
   }
 
-  return { show, dismiss };
+  function restoreDismissed() {
+    applyState(dismissOnboarding(state));
+  }
+
+  return { show, dismiss, restoreDismissed, isDismissed: () => !state.visible };
 }

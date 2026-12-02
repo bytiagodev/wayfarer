@@ -45,6 +45,11 @@
   --color-sun-edge: #ff9d42;
   --font-data: "IBM Plex Mono", ui-monospace, monospace;
   --font-heading: "Instrument Sans", system-ui, sans-serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --controls-bottom: calc(max(6px, var(--safe-bottom)) + 14px);
 }
 
 /* Reset */
@@ -63,6 +68,8 @@ body {
   color: var(--color-hud-text);
   font-family: var(--font-data);
   font-weight: 400;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
 }
 
 /* Stage */
@@ -96,7 +103,7 @@ body {
 .controls {
   position: absolute;
   left: 50%;
-  bottom: max(20px, env(safe-area-inset-bottom));
+  bottom: var(--controls-bottom);
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -139,7 +146,7 @@ body {
   white-space: nowrap;
 }
 
-.throttle__button:hover:not(:disabled) {
+.throttle__button:hover:not([aria-disabled="true"]) {
   border-color: var(--color-hud-accent);
   color: var(--color-heading);
 }
@@ -149,9 +156,29 @@ body {
   outline-offset: 2px;
 }
 
-.throttle__button:disabled {
-  opacity: 0.35;
+.throttle__button[aria-disabled="true"] {
+  opacity: 0.45;
   cursor: default;
+}
+
+@media (max-width: 420px) {
+  .controls {
+    gap: 10px;
+  }
+
+  .throttle {
+    gap: 6px;
+  }
+
+  .throttle__readout {
+    min-width: 84px;
+    padding: 0 4px;
+    font-size: 16px;
+  }
+
+  .throttle__button--wide {
+    padding: 0 12px;
+  }
 }
 
 .throttle__readout {
@@ -229,16 +256,19 @@ body {
 }
 
 .card__close {
+  position: relative;
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
+  margin: -8px -8px 0 0;
   padding: 0;
-  border: 1px solid var(--color-card-border);
+  border: 0;
   border-radius: 8px;
   background: transparent;
+  touch-action: manipulation;
   color: var(--color-hud-text);
   font-family: var(--font-data);
   font-size: 20px;
@@ -246,9 +276,20 @@ body {
   cursor: pointer;
 }
 
+.card__close::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 8px;
+}
+
 .card__close:hover {
-  border-color: var(--color-hud-accent);
   color: var(--color-heading);
+}
+
+.card__close:hover::before {
+  border-color: var(--color-hud-accent);
 }
 
 .card__close:focus-visible {
@@ -353,11 +394,11 @@ body {
 @media (max-width: 640px) {
   .card {
     top: auto;
-    right: 12px;
-    bottom: calc(max(20px, env(safe-area-inset-bottom)) + 48px + 12px);
-    left: 12px;
+    right: max(12px, var(--safe-right));
+    bottom: calc(var(--controls-bottom) + 48px + 12px);
+    left: max(12px, var(--safe-left));
     width: auto;
-    max-height: min(60dvh, calc(100dvh - 120px));
+    max-height: min(50dvh, calc(100dvh - 120px));
     transform: translateY(32px);
   }
 
@@ -369,12 +410,12 @@ body {
 /* HUD readout */
 .hud__readout {
   position: absolute;
-  top: 16px;
-  left: 16px;
+  top: max(16px, var(--safe-top));
+  left: max(16px, var(--safe-left));
   max-width: min(340px, calc(100vw - 32px));
   padding: 10px 12px;
   border-radius: 8px;
-  background: rgba(5, 6, 10, 0.55);
+  background: rgba(5, 6, 10, 0.72);
   color: var(--color-hud-text);
   font-family: var(--font-data);
   font-size: 13px;
@@ -395,7 +436,7 @@ body {
 
 .hud__label {
   min-width: 76px;
-  opacity: 0.6;
+  opacity: 0.8;
 }
 
 .hud__value {
@@ -409,7 +450,7 @@ body {
 
 .hud__sunlight {
   margin: 6px 0 0;
-  opacity: 0.6;
+  opacity: 0.8;
 }
 
 /* HUD message */
@@ -436,8 +477,9 @@ body {
 /* HUD narrow screens */
 @media (max-width: 640px) {
   .hud__readout {
-    top: 10px;
-    left: 10px;
+    top: max(10px, var(--safe-top));
+    left: max(10px, var(--safe-left));
+    max-width: calc(100vw - 20px - 64px - var(--safe-left) - var(--safe-right));
     padding: 8px 10px;
     font-size: 11px;
   }
@@ -457,14 +499,14 @@ body {
 /* Onboarding */
 .onboarding {
   position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: calc(max(20px, env(safe-area-inset-bottom)) + 48px + 20px);
+  left: max(16px, var(--safe-left));
+  right: max(16px, var(--safe-right));
+  bottom: calc(var(--controls-bottom) + 48px + 8px);
   max-width: 520px;
   margin: 0 auto;
   padding: 8px 12px;
   border-radius: 8px;
-  background: rgba(5, 6, 10, 0.55);
+  background: rgba(5, 6, 10, 0.72);
   color: var(--color-hud-text);
   font-family: var(--font-data);
   font-size: 13px;
@@ -494,9 +536,9 @@ body {
 /* Ribbon */
 .ribbon {
   position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 6px;
+  left: max(16px, var(--safe-left));
+  right: max(16px, var(--safe-right));
+  bottom: max(6px, var(--safe-bottom));
   height: 8px;
   pointer-events: none;
 }

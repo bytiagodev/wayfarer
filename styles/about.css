@@ -67,6 +67,12 @@ body {
   font-size: 13px;
 }
 
+.about__back a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 .about__title {
   margin: 0 0 16px;
   color: var(--color-heading);

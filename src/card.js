@@ -159,5 +159,5 @@ export function createCard({ cardElement, announcerElement, onStartOver }) {
   cardElement.inert = true;
   cardElement.setAttribute("aria-hidden", "true");
 
-  return { open, openEdgeNote, close, isOpen: () => openCardId !== null };
+  return { open, openEdgeNote, close, isOpen: () => openCardId !== null, openCardId: () => openCardId };
 }
