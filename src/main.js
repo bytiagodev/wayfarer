@@ -3,9 +3,10 @@ import { startLoop } from "./loop.js";
 import { createStarfield, starScrollSpeedPxPerSecond } from "./starfield.js";
 import { renderPlanets } from "./planets.js";
 import { createCamera, worldToScreenX } from "./camera.js";
-import { kmToAu, lightSpeedMultipleToKmPerSecond, KM_PER_PIXEL } from "./scale.js";
+import { kmToAu, KM_PER_PIXEL } from "./scale.js";
 import { renderShip } from "./ship.js";
 import { renderSun, departurePositionKm } from "./sun.js";
+import { advanceVoyage, createVoyageState, PHASE_BRAKING } from "./arrival.js";
 import {
   INITIAL_THROTTLE_INDEX,
   stepUp,
@@ -13,7 +14,6 @@ import {
   canStepUp,
   canStepDown,
   targetLightSpeedMultiple,
-  easeLightSpeedMultiple,
   formatThrottleStep,
   speedLevel,
   isTypingTarget,
@@ -41,9 +41,12 @@ const throttleUpButton = document.getElementById("throttle-up");
 const throttleReadout = document.getElementById("throttle-readout");
 
 let throttleIndex = INITIAL_THROTTLE_INDEX;
+let voyage = createVoyageState();
 let currentLightSpeedMultiple = 0;
 let starScrollPx = 0;
 let elapsedSeconds = 0;
+
+function onArrival(planetId) {}
 
 function setThrottleIndex(nextIndex) {
   throttleIndex = nextIndex;
@@ -52,17 +55,22 @@ function setThrottleIndex(nextIndex) {
   throttleUpButton.disabled = !canStepUp(throttleIndex);
 }
 
-throttleUpButton.addEventListener("click", () => setThrottleIndex(stepUp(throttleIndex)));
-throttleDownButton.addEventListener("click", () => setThrottleIndex(stepDown(throttleIndex)));
+function requestThrottleChange(nextIndex) {
+  if (voyage.phase === PHASE_BRAKING) return;
+  setThrottleIndex(nextIndex);
+}
+
+throttleUpButton.addEventListener("click", () => requestThrottleChange(stepUp(throttleIndex)));
+throttleDownButton.addEventListener("click", () => requestThrottleChange(stepDown(throttleIndex)));
 
 window.addEventListener("keydown", (event) => {
   if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
   if (isTypingTarget(document.activeElement)) return;
   if (event.key === "ArrowUp" || event.key === "w" || event.key === "W") {
-    setThrottleIndex(stepUp(throttleIndex));
+    requestThrottleChange(stepUp(throttleIndex));
     event.preventDefault();
   } else if (event.key === "ArrowDown" || event.key === "s" || event.key === "S") {
-    setThrottleIndex(stepDown(throttleIndex));
+    requestThrottleChange(stepDown(throttleIndex));
     event.preventDefault();
   }
 });
@@ -71,13 +79,14 @@ setThrottleIndex(throttleIndex);
 
 function update(deltaSeconds) {
   elapsedSeconds += deltaSeconds;
-  currentLightSpeedMultiple = easeLightSpeedMultiple(
-    currentLightSpeedMultiple,
-    targetLightSpeedMultiple(throttleIndex),
-    deltaSeconds,
-  );
-  camera.positionKm +=
-    lightSpeedMultipleToKmPerSecond(currentLightSpeedMultiple) * deltaSeconds;
+  const result = advanceVoyage(voyage, targetLightSpeedMultiple(throttleIndex), deltaSeconds);
+  voyage = result.state;
+  camera.positionKm = voyage.positionKm;
+  currentLightSpeedMultiple = voyage.lightSpeedMultiple;
+  if (result.arrivedAtPlanetId) {
+    setThrottleIndex(0);
+    onArrival(result.arrivedAtPlanetId);
+  }
   starScrollPx += starScrollSpeedPxPerSecond(currentLightSpeedMultiple) * deltaSeconds;
 }
 
