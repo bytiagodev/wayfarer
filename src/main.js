@@ -3,10 +3,10 @@ import { startLoop } from "./loop.js";
 import { createStarfield } from "./starfield.js";
 import { renderPlanets } from "./planets.js";
 import { createCamera, worldToScreenX } from "./camera.js";
-import { kmToAu, lightSpeedMultipleToKmPerSecond } from "./scale.js";
+import { kmToAu, lightSpeedMultipleToKmPerSecond, KM_PER_PIXEL } from "./scale.js";
+import { renderSun, departurePositionKm } from "./sun.js";
 import { SUN, PLANETS } from "./data/planets.js";
 
-const INITIAL_KM_PER_PIXEL = 120_000;
 const MAX_STAR_SCROLL_STEP_PX = 48;
 const DEBUG_SPEED_MULTIPLES_OF_C = { 1: 0.01, 2: 1, 3: 10, 4: 100, 5: 1000 };
 const DEBUG_DEFAULT_SPEED_KEY = "3";
@@ -22,7 +22,7 @@ const spaceColor = getComputedStyle(document.documentElement)
 
 const surface = createCanvasSurface(document.getElementById("space"));
 const starfield = createStarfield();
-const camera = createCamera({ positionKm: 0, kmPerPixel: INITIAL_KM_PER_PIXEL });
+const camera = createCamera({ positionKm: departurePositionKm(), kmPerPixel: KM_PER_PIXEL });
 
 const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 let reducedMotion = reducedMotionQuery.matches;
@@ -81,6 +81,7 @@ function render() {
   context.fillStyle = spaceColor;
   context.fillRect(0, 0, width, height);
   starfield.render(context, width, height, starScrollPx, reducedMotion);
+  renderSun(context, camera, width, height);
   renderPlanets(context, camera, width, height);
   renderDebugMarkers(context, width, height);
   renderDebugReadout(context);

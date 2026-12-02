@@ -28,3 +28,5 @@ export function lightSpeedMultipleToKmPerSecond(lightSpeedMultiple) {
 export function bodyDiameterPx(diameterKm) {
   return (diameterKm / EARTH_DIAMETER_KM) * EARTH_DIAMETER_PX;
 }
+
+export const KM_PER_PIXEL = 35_000;
