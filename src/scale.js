@@ -1,6 +1,8 @@
+import { PLANETS } from "./data/planets.js";
+
 export const KM_PER_AU = 149_597_870.7;
 export const SPEED_OF_LIGHT_KM_PER_SECOND = 299_792.458;
-export const EARTH_DIAMETER_KM = 12_756;
+export const EARTH_DIAMETER_KM = PLANETS.find((planet) => planet.id === "earth").diameterKm;
 export const EARTH_DIAMETER_PX = 24;
 
 export function kmToAu(distanceKm) {

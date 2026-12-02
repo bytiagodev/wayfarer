@@ -1,6 +1,7 @@
 import { createCanvasSurface } from "./canvas.js";
 import { startLoop } from "./loop.js";
 import { createStarfield } from "./starfield.js";
+import { renderPlanets } from "./planets.js";
 import { createCamera, worldToScreenX } from "./camera.js";
 import { kmToAu, lightSpeedMultipleToKmPerSecond } from "./scale.js";
 import { SUN, PLANETS } from "./data/planets.js";
@@ -80,6 +81,7 @@ function render() {
   context.fillStyle = spaceColor;
   context.fillRect(0, 0, width, height);
   starfield.render(context, width, height, starScrollPx, reducedMotion);
+  renderPlanets(context, camera, width, height);
   renderDebugMarkers(context, width, height);
   renderDebugReadout(context);
 }
