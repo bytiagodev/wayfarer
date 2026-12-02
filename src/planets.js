@@ -62,6 +62,15 @@ function fillRingHalf(context, centerX, centerY, radiusPx, startAngle, endAngle)
   context.fill();
 }
 
+function fillRingFrontOverDisc(context, centerX, centerY, radiusPx) {
+  context.save();
+  context.beginPath();
+  context.arc(centerX, centerY, radiusPx, 0, Math.PI * 2);
+  context.clip();
+  fillRingHalf(context, centerX, centerY, radiusPx, 0, Math.PI);
+  context.restore();
+}
+
 function fillPlanetDisc(context, planetId, centerX, centerY, radiusPx) {
   const shading = PLANET_SHADING[planetId];
   const gradient = context.createRadialGradient(
@@ -83,8 +92,8 @@ export function renderPlanets(context, camera, width, height) {
     const radiusPx = bodyDiameterPx(planet.diameterKm) / 2;
     if (!isVisibleOnScreen(centerX, visualExtentRadiusPx(planet.id, radiusPx), width)) continue;
     const hasRing = planet.id === "saturn";
-    if (hasRing) fillRingHalf(context, centerX, centerY, radiusPx, Math.PI, Math.PI * 2);
+    if (hasRing) fillRingHalf(context, centerX, centerY, radiusPx, 0, Math.PI * 2);
     fillPlanetDisc(context, planet.id, centerX, centerY, radiusPx);
-    if (hasRing) fillRingHalf(context, centerX, centerY, radiusPx, 0, Math.PI);
+    if (hasRing) fillRingFrontOverDisc(context, centerX, centerY, radiusPx);
   }
 }
