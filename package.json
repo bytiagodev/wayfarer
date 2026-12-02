@@ -1,0 +1,10 @@
+{
+  "name": "wayfarer",
+  "version": "0.1.0",
+  "description": "A true-scale voyage across the solar system.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}
