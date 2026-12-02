@@ -15,6 +15,41 @@ function createElement(tagName, className, text) {
   return element;
 }
 
+const IMAGE_SIZE_PX = 480;
+const imagePromiseByPlanetId = new Map();
+
+function findPlanet(planetId) {
+  return PLANETS.find((candidate) => candidate.id === planetId);
+}
+
+export function preloadPlanetImage(planetId) {
+  const cachedPromise = imagePromiseByPlanetId.get(planetId);
+  if (cachedPromise) return cachedPromise;
+  const planet = findPlanet(planetId);
+  if (!planet || !planet.image) return Promise.resolve(null);
+
+  const promise = new Promise((resolve) => {
+    const image = new Image();
+    image.className = "card__image";
+    image.width = IMAGE_SIZE_PX;
+    image.height = IMAGE_SIZE_PX;
+    image.alt = planet.image.alt;
+    image.decoding = "async";
+    image.addEventListener("load", () => resolve(image), { once: true });
+    image.addEventListener(
+      "error",
+      () => {
+        imagePromiseByPlanetId.delete(planetId);
+        resolve(null);
+      },
+      { once: true },
+    );
+    image.src = planet.image.path;
+  });
+  imagePromiseByPlanetId.set(planetId, promise);
+  return promise;
+}
+
 export function cardRows(planet) {
   return [
     ["Distance from Sun", formatDistanceFromSun(planet.distanceFromSunKm)],
@@ -48,7 +83,7 @@ export function createCard({ cardElement, announcerElement }) {
   }
 
   function open(planetId) {
-    const planet = PLANETS.find((candidate) => candidate.id === planetId);
+    const planet = findPlanet(planetId);
     if (!planet) return;
 
     const heading = createElement("h2", "card__heading", planet.name);
@@ -73,6 +108,12 @@ export function createCard({ cardElement, announcerElement }) {
       createElement("p", "card__fact-label", "Surprising fact"),
       createElement("p", "card__fact-text", planet.fact),
     );
+
+    preloadPlanetImage(planetId).then((image) => {
+      if (!image || openPlanetId !== planetId || !imageSlot.isConnected) return;
+      imageSlot.replaceChildren(image, createElement("p", "card__image-credit", planet.image.credit));
+      imageSlot.hidden = false;
+    });
 
     cardElement.replaceChildren(header, imageSlot, buildDataList(planet), copy, fact);
     cardElement.setAttribute("aria-labelledby", heading.id);

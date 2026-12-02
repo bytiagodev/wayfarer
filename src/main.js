@@ -6,8 +6,15 @@ import { createCamera, worldToScreenX } from "./camera.js";
 import { KM_PER_PIXEL } from "./scale.js";
 import { renderShip } from "./ship.js";
 import { renderSun, departurePositionKm } from "./sun.js";
-import { advanceVoyage, createVoyageState, PHASE_BRAKING, PHASE_ORBITING } from "./arrival.js";
-import { createCard } from "./card.js";
+import {
+  advanceVoyage,
+  createVoyageState,
+  shouldPreloadNextStop,
+  nextStopPlanet,
+  PHASE_BRAKING,
+  PHASE_ORBITING,
+} from "./arrival.js";
+import { createCard, preloadPlanetImage } from "./card.js";
 import { createHud } from "./hud.js";
 import { createVoyageEventsState, detectVoyageEvents } from "./voyageEvents.js";
 import {
@@ -102,6 +109,7 @@ function update(deltaSeconds) {
     setThrottleIndex(0);
     onArrival(result.arrivedAtPlanetId);
   }
+  if (shouldPreloadNextStop(voyage)) preloadPlanetImage(nextStopPlanet(voyage).id);
   const detection = detectVoyageEvents(
     voyageEventsState,
     previousPositionKm,

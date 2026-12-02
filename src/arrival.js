@@ -58,6 +58,15 @@ export function nextStopPlanet(state) {
   return PLANETS[state.nextStopIndex] ?? null;
 }
 
+export const PRELOAD_DISTANCE_KM = 30_000_000;
+
+export function shouldPreloadNextStop(state) {
+  const planet = nextStopPlanet(state);
+  if (!planet || state.phase === PHASE_ORBITING) return false;
+  if (state.phase === PHASE_BRAKING) return true;
+  return orbitPositionKm(planet) - state.positionKm <= PRELOAD_DISTANCE_KM;
+}
+
 function arriveAt(state, planet) {
   return {
     state: {

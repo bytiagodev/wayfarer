@@ -24,6 +24,12 @@ export const PLANETS = [
       "There is almost no air to hold the heat, so night falls far below freezing.",
     ],
     fact: "A single day on Mercury lasts about 176 Earth days, twice as long as its year.",
+    image: {
+      path: "assets/planets/mercury.webp",
+      alt: "Enhanced-colour view of Mercury, a cratered grey-brown globe tinted blue and tan, on a black background.",
+      credit: "NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington",
+      sourceUrl: "https://images.nasa.gov/details/GSFC_20171208_Archive_e001545",
+    },
   },
   {
     id: "venus",
@@ -40,6 +46,12 @@ export const PLANETS = [
       "Its thick carbon dioxide atmosphere traps heat so well that the surface is hot enough to melt lead.",
     ],
     fact: "It is the hottest planet, hotter than Mercury despite being almost twice as far from the Sun.",
+    image: {
+      path: "assets/planets/venus.webp",
+      alt: "Venus as a pale cream globe wrapped in unbroken cloud, seen by Mariner 10.",
+      credit: "NASA/JPL-Caltech",
+      sourceUrl: "https://photojournal.jpl.nasa.gov/catalog/PIA23791",
+    },
   },
   {
     id: "earth",
@@ -57,6 +69,12 @@ export const PLANETS = [
       "It is still the only place known to hold life at all.",
     ],
     fact: "It is the densest planet in the solar system.",
+    image: {
+      path: "assets/planets/earth.webp",
+      alt: "Earth as a blue and white globe with North America and the Gulf of Mexico at the centre.",
+      credit: "NASA",
+      sourceUrl: "https://photojournal.jpl.nasa.gov/catalog/PIA18033",
+    },
   },
   {
     id: "mars",
@@ -73,6 +91,12 @@ export const PLANETS = [
       "It is home to Olympus Mons, the largest volcano in the solar system.",
     ],
     fact: "Its day is only about 40 minutes longer than Earth's.",
+    image: {
+      path: "assets/planets/mars.webp",
+      alt: "Mars as a rust-coloured globe with dark surface markings and a white polar cap at the top.",
+      credit: "JPL/NASA/STScI",
+      sourceUrl: "https://photojournal.jpl.nasa.gov/catalog/PIA01253",
+    },
   },
   {
     id: "jupiter",
@@ -89,6 +113,12 @@ export const PLANETS = [
       "Its Great Red Spot is a storm twice as wide as Earth, and it has been watched for more than 300 years.",
     ],
     fact: "The largest planet spins the fastest: a day lasts under 10 hours.",
+    image: {
+      path: "assets/planets/jupiter.webp",
+      alt: "Jupiter's banded cream, white and brown cloud tops with the Great Red Spot and a small moon shadow.",
+      credit: "NASA/JPL/University of Arizona",
+      sourceUrl: "https://photojournal.jpl.nasa.gov/catalog/PIA02873",
+    },
   },
   {
     id: "saturn",
@@ -105,6 +135,12 @@ export const PLANETS = [
       "They are made of ice and rock, from dust-sized grains to chunks as big as a house.",
     ],
     fact: "It is less dense than water.",
+    image: {
+      path: "assets/planets/saturn.webp",
+      alt: "Saturn as a pale gold globe encircled by its wide, tilted rings, which cast a shadow on the planet.",
+      credit: "NASA/JPL/Space Science Institute",
+      sourceUrl: "https://photojournal.jpl.nasa.gov/catalog/PIA06193",
+    },
   },
   {
     id: "uranus",
@@ -121,6 +157,12 @@ export const PLANETS = [
       "In 1781 it became the first planet ever found with a telescope.",
     ],
     fact: "It rolls around the Sun on its side, tilted almost 98 degrees.",
+    image: {
+      path: "assets/planets/uranus.webp",
+      alt: "Uranus as a smooth, pale blue-green globe with almost no visible features.",
+      credit: "NASA/JPL-Caltech",
+      sourceUrl: "https://photojournal.jpl.nasa.gov/catalog/PIA18182",
+    },
   },
   {
     id: "neptune",
@@ -137,6 +179,12 @@ export const PLANETS = [
       "It was found by mathematics first: its position was predicted from the way it tugged on Uranus, and it was spotted on the first night of searching.",
     ],
     fact: "Discovered in 1846, it completed its first orbit since discovery only in 2011.",
+    image: {
+      path: "assets/planets/neptune.webp",
+      alt: "Neptune as a deep blue globe with the dark oval of the Great Dark Spot and streaks of bright cloud.",
+      credit: "NASA/JPL",
+      sourceUrl: "https://photojournal.jpl.nasa.gov/catalog/PIA01492",
+    },
   },
 ];
 
