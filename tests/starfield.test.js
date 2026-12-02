@@ -6,6 +6,9 @@ import {
   createSeededRandom,
   layerSpeedRatio,
   starCountForArea,
+  starScrollSpeedPxPerSecond,
+  STAR_SCROLL_DRIFT_PX_PER_SECOND,
+  STAR_SCROLL_MAX_PX_PER_SECOND,
   wrapOffset,
 } from "../src/starfield.js";
 
@@ -63,5 +66,33 @@ test("seeded random is deterministic and within range", () => {
     const value = first();
     assert.equal(value, second());
     assert.ok(value >= 0 && value < 1);
+  }
+});
+
+test("starScrollSpeedPxPerSecond is 0 at rest and for invalid input", () => {
+  assert.equal(starScrollSpeedPxPerSecond(0), 0);
+  assert.equal(starScrollSpeedPxPerSecond(-1), 0);
+  assert.equal(starScrollSpeedPxPerSecond(Number.NaN), 0);
+});
+
+test("starScrollSpeedPxPerSecond gives a gentle drift at 0.0001c", () => {
+  assert.equal(starScrollSpeedPxPerSecond(0.0001), STAR_SCROLL_DRIFT_PX_PER_SECOND);
+});
+
+test("starScrollSpeedPxPerSecond is strictly increasing across throttle steps and bounded", () => {
+  const steps = [0, 0.0001, 0.01, 1, 10, 100, 1000];
+  for (let index = 1; index < steps.length; index += 1) {
+    assert.ok(starScrollSpeedPxPerSecond(steps[index]) > starScrollSpeedPxPerSecond(steps[index - 1]));
+  }
+  assert.equal(starScrollSpeedPxPerSecond(1000), STAR_SCROLL_MAX_PX_PER_SECOND);
+  assert.equal(starScrollSpeedPxPerSecond(1e9), STAR_SCROLL_MAX_PX_PER_SECOND);
+});
+
+test("starScrollSpeedPxPerSecond is monotonic on a fine sweep", () => {
+  let previous = 0;
+  for (let exponent = -8; exponent <= 4; exponent += 0.05) {
+    const speed = starScrollSpeedPxPerSecond(10 ** exponent);
+    assert.ok(speed >= previous && speed <= STAR_SCROLL_MAX_PX_PER_SECOND);
+    previous = speed;
   }
 });

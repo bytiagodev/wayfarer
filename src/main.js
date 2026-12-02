@@ -1,20 +1,24 @@
 import { createCanvasSurface } from "./canvas.js";
 import { startLoop } from "./loop.js";
-import { createStarfield } from "./starfield.js";
+import { createStarfield, starScrollSpeedPxPerSecond } from "./starfield.js";
 import { renderPlanets } from "./planets.js";
-import { createCamera, worldToScreenX } from "./camera.js";
+import { createCamera } from "./camera.js";
 import { kmToAu, lightSpeedMultipleToKmPerSecond, KM_PER_PIXEL } from "./scale.js";
 import { renderSun, departurePositionKm } from "./sun.js";
-import { SUN, PLANETS } from "./data/planets.js";
+import {
+  INITIAL_THROTTLE_INDEX,
+  stepUp,
+  stepDown,
+  canStepUp,
+  canStepDown,
+  targetLightSpeedMultiple,
+  easeLightSpeedMultiple,
+  formatThrottleStep,
+  isTypingTarget,
+} from "./throttle.js";
 
-const MAX_STAR_SCROLL_STEP_PX = 48;
-const DEBUG_SPEED_MULTIPLES_OF_C = { 1: 0.01, 2: 1, 3: 10, 4: 100, 5: 1000 };
-const DEBUG_DEFAULT_SPEED_KEY = "3";
-const DEBUG_MARKER_COLOR = "rgba(126, 240, 168, 0.55)";
 const DEBUG_TEXT_COLOR = "#c8d2e0";
 const DEBUG_FONT = '12px "IBM Plex Mono", monospace';
-
-const DEBUG_MARKERS = [SUN, ...PLANETS];
 
 const spaceColor = getComputedStyle(document.documentElement)
   .getPropertyValue("--color-space")
@@ -30,41 +34,47 @@ reducedMotionQuery.addEventListener("change", (event) => {
   reducedMotion = event.matches;
 });
 
-let debugSpeedMultipleOfC = DEBUG_SPEED_MULTIPLES_OF_C[DEBUG_DEFAULT_SPEED_KEY];
+const throttleDownButton = document.getElementById("throttle-down");
+const throttleUpButton = document.getElementById("throttle-up");
+const throttleReadout = document.getElementById("throttle-readout");
+
+let throttleIndex = INITIAL_THROTTLE_INDEX;
+let currentLightSpeedMultiple = 0;
 let starScrollPx = 0;
-const heldKeys = new Set();
 
-window.addEventListener("keydown", (event) => {
-  if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-    heldKeys.add(event.key);
-    event.preventDefault();
-  } else if (event.key in DEBUG_SPEED_MULTIPLES_OF_C) {
-    debugSpeedMultipleOfC = DEBUG_SPEED_MULTIPLES_OF_C[event.key];
-  }
-});
-window.addEventListener("keyup", (event) => heldKeys.delete(event.key));
-window.addEventListener("blur", () => heldKeys.clear());
-
-function update(deltaSeconds) {
-  const direction = (heldKeys.has("ArrowRight") ? 1 : 0) - (heldKeys.has("ArrowLeft") ? 1 : 0);
-  const stepKm =
-    direction * lightSpeedMultipleToKmPerSecond(debugSpeedMultipleOfC) * deltaSeconds;
-  camera.positionKm += stepKm;
-  const stepPx = stepKm / camera.kmPerPixel;
-  starScrollPx += Math.max(-MAX_STAR_SCROLL_STEP_PX, Math.min(MAX_STAR_SCROLL_STEP_PX, stepPx));
+function setThrottleIndex(nextIndex) {
+  throttleIndex = nextIndex;
+  throttleReadout.textContent = formatThrottleStep(throttleIndex);
+  throttleDownButton.disabled = !canStepDown(throttleIndex);
+  throttleUpButton.disabled = !canStepUp(throttleIndex);
 }
 
-function renderDebugMarkers(context, width, height) {
-  context.font = DEBUG_FONT;
-  context.textBaseline = "top";
-  for (const body of DEBUG_MARKERS) {
-    const screenX = worldToScreenX(camera, body.distanceFromSunKm, width);
-    if (screenX < -100 || screenX > width + 100) continue;
-    context.fillStyle = DEBUG_MARKER_COLOR;
-    context.fillRect(Math.round(screenX), 0, 1, height);
-    context.fillStyle = DEBUG_TEXT_COLOR;
-    context.fillText(body.name, screenX + 6, height * 0.5);
+throttleUpButton.addEventListener("click", () => setThrottleIndex(stepUp(throttleIndex)));
+throttleDownButton.addEventListener("click", () => setThrottleIndex(stepDown(throttleIndex)));
+
+window.addEventListener("keydown", (event) => {
+  if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (isTypingTarget(document.activeElement)) return;
+  if (event.key === "ArrowUp" || event.key === "w" || event.key === "W") {
+    setThrottleIndex(stepUp(throttleIndex));
+    event.preventDefault();
+  } else if (event.key === "ArrowDown" || event.key === "s" || event.key === "S") {
+    setThrottleIndex(stepDown(throttleIndex));
+    event.preventDefault();
   }
+});
+
+setThrottleIndex(throttleIndex);
+
+function update(deltaSeconds) {
+  currentLightSpeedMultiple = easeLightSpeedMultiple(
+    currentLightSpeedMultiple,
+    targetLightSpeedMultiple(throttleIndex),
+    deltaSeconds,
+  );
+  camera.positionKm +=
+    lightSpeedMultipleToKmPerSecond(currentLightSpeedMultiple) * deltaSeconds;
+  starScrollPx += starScrollSpeedPxPerSecond(currentLightSpeedMultiple) * deltaSeconds;
 }
 
 function renderDebugReadout(context) {
@@ -73,7 +83,7 @@ function renderDebugReadout(context) {
   context.fillStyle = DEBUG_TEXT_COLOR;
   const positionKm = Math.round(camera.positionKm).toLocaleString("en-US");
   context.fillText(`position ${positionKm} km (${kmToAu(camera.positionKm).toFixed(4)} AU)`, 16, 16);
-  context.fillText(`speed ${debugSpeedMultipleOfC} c (keys 1-5, arrows to fly)`, 16, 34);
+  context.fillText(`speed ${currentLightSpeedMultiple.toPrecision(4)} c`, 16, 34);
 }
 
 function render() {
@@ -83,7 +93,6 @@ function render() {
   starfield.render(context, width, height, starScrollPx, reducedMotion);
   renderSun(context, camera, width, height);
   renderPlanets(context, camera, width, height);
-  renderDebugMarkers(context, width, height);
   renderDebugReadout(context);
 }
 

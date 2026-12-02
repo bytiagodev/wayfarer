@@ -13,7 +13,13 @@
   <main class="stage">
     <canvas id="space" class="space" aria-label="Solar system voyage"></canvas>
     <div class="vignette" aria-hidden="true"></div>
-    <div id="hud" class="hud"></div>
+    <div id="hud" class="hud">
+      <div class="throttle" role="group" aria-label="Throttle">
+        <button id="throttle-down" class="throttle__button" type="button" aria-label="Throttle down">&minus;</button>
+        <output id="throttle-readout" class="throttle__readout" aria-live="off">Stopped</output>
+        <button id="throttle-up" class="throttle__button" type="button" aria-label="Throttle up">+</button>
+      </div>
+    </div>
     <aside id="card" class="card" aria-live="polite"></aside>
   </main>
 </body>

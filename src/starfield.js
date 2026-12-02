@@ -115,3 +115,26 @@ export function createStarfield() {
 
   return { render };
 }
+
+export const STAR_SCROLL_DRIFT_PX_PER_SECOND = 10;
+export const STAR_SCROLL_MAX_PX_PER_SECOND = 1200;
+const STAR_SCROLL_SLOWEST_LOG10 = -4;
+const STAR_SCROLL_FASTEST_LOG10 = 3;
+const STAR_SCROLL_REST_LOG10 = -6;
+
+export function starScrollSpeedPxPerSecond(lightSpeedMultiple) {
+  if (!(lightSpeedMultiple > 0)) return 0;
+  const speedLog10 = Math.log10(lightSpeedMultiple);
+  if (speedLog10 <= STAR_SCROLL_REST_LOG10) return 0;
+  if (speedLog10 < STAR_SCROLL_SLOWEST_LOG10) {
+    const fade =
+      (speedLog10 - STAR_SCROLL_REST_LOG10) / (STAR_SCROLL_SLOWEST_LOG10 - STAR_SCROLL_REST_LOG10);
+    return STAR_SCROLL_DRIFT_PX_PER_SECOND * fade;
+  }
+  const clampedLog10 = Math.min(speedLog10, STAR_SCROLL_FASTEST_LOG10);
+  const mix = (clampedLog10 - STAR_SCROLL_SLOWEST_LOG10) / (STAR_SCROLL_FASTEST_LOG10 - STAR_SCROLL_SLOWEST_LOG10);
+  return (
+    STAR_SCROLL_DRIFT_PX_PER_SECOND +
+    (STAR_SCROLL_MAX_PX_PER_SECOND - STAR_SCROLL_DRIFT_PX_PER_SECOND) * mix
+  );
+}
