@@ -1,11 +1,16 @@
 import { createCanvasSurface } from "./canvas.js";
 import { startLoop } from "./loop.js";
 import { createStarfield, starScrollSpeedPxPerSecond } from "./starfield.js";
-import { renderPlanets } from "./planets.js";
+import { renderPlanets, visualExtentRadiusPx } from "./planets.js";
 import { createCamera, worldToScreenX } from "./camera.js";
 import { framingTarget, easeFraming, isNarrowScreen } from "./framing.js";
-import { sessionStorageOrNull, readStoredVoyage, writeStoredVoyage, clearStoredVoyage, restoredVoyageState } from "./persistence.js";
-import { visualExtentRadiusPx } from "./planets.js";
+import {
+  sessionStorageOrNull,
+  readStoredVoyage,
+  writeStoredVoyage,
+  clearStoredVoyage,
+  restoredVoyageState,
+} from "./persistence.js";
 import { KM_PER_PIXEL, bodyDiameterPx } from "./scale.js";
 import { renderShip } from "./ship.js";
 import { renderSun, departurePositionKm } from "./sun.js";
@@ -75,8 +80,10 @@ let starScrollPx = 0;
 let elapsedSeconds = 0;
 let nextStopRequested = false;
 
+const cardElement = document.getElementById("card");
+
 const card = createCard({
-  cardElement: document.getElementById("card"),
+  cardElement,
   announcerElement: document.getElementById("announcer"),
   onStartOver: startOver,
 });
@@ -202,7 +209,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 function restoreVoyage() {
-  if (restored.onboardingDismissed) onboarding.restoreDismissed();
+  if (restored.onboardingDismissed) onboarding.dismiss();
   else onboarding.show();
   if (restored.openCardId === EDGE_STOP_ID) card.openEdgeNote();
   else if (restored.openCardId) card.open(restored.openCardId);
@@ -225,7 +232,6 @@ function updateFraming(deltaSeconds) {
   if (!(width > 0)) return;
   const cardOpen = card.isOpen();
   const asSheet = cardOpen && isNarrowScreen(width);
-  const cardElement = document.getElementById("card");
   const target = framingTarget({
     widthPx: width,
     heightPx: height,

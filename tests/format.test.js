@@ -192,5 +192,5 @@ test("next stop after the last planet is the edge of the map", () => {
 
 test("HUD text contains no em dashes", () => {
   const text = [formatSpeed(0.5), formatSunlightAge(149_600_000), formatNextStop(PLANETS[0], 0)].join(" ");
-  assert.ok(!text.includes("—"));
+  assert.ok(!text.includes(String.fromCharCode(0x2014)));
 });

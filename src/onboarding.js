@@ -1,17 +1,5 @@
 import { MESSAGES } from "./data/planets.js";
 
-export function createOnboardingState() {
-  return { visible: true };
-}
-
-export function dismissOnboarding(state) {
-  return { visible: false };
-}
-
-export function restartOnboarding() {
-  return createOnboardingState();
-}
-
 export function createOnboarding({ hudElement, announcerElement }) {
   const lineElement = document.createElement("p");
   lineElement.className = "onboarding";
@@ -19,25 +7,21 @@ export function createOnboarding({ hudElement, announcerElement }) {
   lineElement.setAttribute("aria-hidden", "true");
   hudElement.append(lineElement);
 
-  let state = createOnboardingState();
+  let dismissed = false;
 
-  function applyState(nextState) {
-    state = nextState;
-    lineElement.classList.toggle("onboarding--dismissed", !state.visible);
+  function setDismissed(nextDismissed) {
+    dismissed = nextDismissed;
+    lineElement.classList.toggle("onboarding--dismissed", dismissed);
   }
 
   function show() {
-    applyState(restartOnboarding());
+    setDismissed(false);
     announcerElement.textContent = MESSAGES.departure;
   }
 
   function dismiss() {
-    applyState(dismissOnboarding(state));
+    setDismissed(true);
   }
 
-  function restoreDismissed() {
-    applyState(dismissOnboarding(state));
-  }
-
-  return { show, dismiss, restoreDismissed, isDismissed: () => !state.visible };
+  return { show, dismiss, isDismissed: () => dismissed };
 }
