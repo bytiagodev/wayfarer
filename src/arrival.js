@@ -90,7 +90,7 @@ function advanceBraking(state, deltaSeconds) {
   };
 }
 
-function beginBraking(state, planet, speedKmPerSecond, remainingKm) {
+function beginBraking(state, speedKmPerSecond, remainingKm) {
   return {
     ...state,
     phase: PHASE_BRAKING,
@@ -100,7 +100,6 @@ function beginBraking(state, planet, speedKmPerSecond, remainingKm) {
       distanceKm: remainingKm,
       durationSeconds: brakeDurationSeconds(remainingKm, speedKmPerSecond),
       elapsedSeconds: 0,
-      initialSpeedKmPerSecond: speedKmPerSecond,
     },
   };
 }
@@ -119,7 +118,7 @@ function advanceCruising(state, targetLightSpeedMultiple, deltaSeconds) {
     const remainingKm = orbitPositionKm(planet) - state.positionKm;
     if (remainingKm <= 0) return arriveAt(state, planet);
     if (speedKmPerSecond > 0 && travelKm >= remainingKm - brakeStartRemainingKm(speedKmPerSecond)) {
-      const braking = beginBraking(state, planet, speedKmPerSecond, remainingKm);
+      const braking = beginBraking(state, speedKmPerSecond, remainingKm);
       return advanceBraking(braking, deltaSeconds);
     }
   }

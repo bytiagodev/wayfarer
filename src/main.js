@@ -6,7 +6,8 @@ import { createCamera, worldToScreenX } from "./camera.js";
 import { kmToAu, KM_PER_PIXEL } from "./scale.js";
 import { renderShip } from "./ship.js";
 import { renderSun, departurePositionKm } from "./sun.js";
-import { advanceVoyage, createVoyageState, PHASE_BRAKING } from "./arrival.js";
+import { advanceVoyage, createVoyageState, PHASE_BRAKING, PHASE_ORBITING } from "./arrival.js";
+import { createCard } from "./card.js";
 import {
   INITIAL_THROTTLE_INDEX,
   stepUp,
@@ -46,7 +47,14 @@ let currentLightSpeedMultiple = 0;
 let starScrollPx = 0;
 let elapsedSeconds = 0;
 
-function onArrival(planetId) {}
+const card = createCard({
+  cardElement: document.getElementById("card"),
+  announcerElement: document.getElementById("announcer"),
+});
+
+function onArrival(planetId) {
+  card.open(planetId);
+}
 
 function setThrottleIndex(nextIndex) {
   throttleIndex = nextIndex;
@@ -57,6 +65,7 @@ function setThrottleIndex(nextIndex) {
 
 function requestThrottleChange(nextIndex) {
   if (voyage.phase === PHASE_BRAKING) return;
+  if (voyage.phase === PHASE_ORBITING && nextIndex > throttleIndex) card.close();
   setThrottleIndex(nextIndex);
 }
 
