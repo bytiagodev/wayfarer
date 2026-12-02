@@ -6,6 +6,8 @@ import {
   BOB_AMPLITUDE_PX,
   BOB_PERIOD_SECONDS,
   FLICKER_AMPLITUDE,
+  SHIP_WIDTH_PX,
+  SHIP_SPRITE_WIDTH_PX,
 } from "../src/ship.js";
 
 test("idle bob is off under reduced motion", () => {
@@ -28,4 +30,8 @@ test("thruster flicker is off under reduced motion and bounded otherwise", () =>
     const factor = thrusterFlickerFactor(time, false);
     assert.ok(Math.abs(factor - 1) <= FLICKER_AMPLITUDE + 1e-9);
   }
+});
+
+test("ship width matches the sprite display width", () => {
+  assert.equal(SHIP_WIDTH_PX, SHIP_SPRITE_WIDTH_PX);
 });

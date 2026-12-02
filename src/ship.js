@@ -1,20 +1,29 @@
-export const SHIP_WIDTH_PX = 72;
+export const SHIP_WIDTH_PX = 76;
+export const SHIP_SPRITE_WIDTH_PX = 76;
+export const SHIP_SPRITE_HEIGHT_PX = 42;
+export const SHIP_SPRITE_URL = "assets/ship/ship.webp";
 export const BOB_AMPLITUDE_PX = 3;
 export const BOB_PERIOD_SECONDS = 6;
 export const FLICKER_AMPLITUDE = 0.12;
 
-const HULL_HALF_LENGTH_PX = SHIP_WIDTH_PX / 2;
-const ENGINE_X_PX = -HULL_HALF_LENGTH_PX + 2;
+const ENGINE_NOZZLE_INSET_PX = 5;
+const ENGINE_X_PX = -SHIP_SPRITE_WIDTH_PX / 2 + ENGINE_NOZZLE_INSET_PX;
 const GLOW_BASE_RADIUS_PX = 6;
 const GLOW_RADIUS_PER_THRUST_PX = 46;
 const FLAME_LENGTH_PER_THRUST_PX = 34;
 const FLAME_HALF_WIDTH_PX = 4;
 const FALLBACK_THRUSTER_COLOR = "#6fd6ff";
 
-const HULL_WHITE = "#e8ecf1";
-const HULL_LIGHT_GREY = "#b9c1cc";
-const HULL_DARK_GREY = "#6c7684";
-const WINDOW_SLATE = "#1b2432";
+let shipSprite = null;
+let shipSpriteLoaded = false;
+
+if (typeof Image !== "undefined") {
+  shipSprite = new Image();
+  shipSprite.addEventListener("load", () => {
+    shipSpriteLoaded = true;
+  });
+  shipSprite.src = SHIP_SPRITE_URL;
+}
 
 let cachedThrusterRgb = null;
 
@@ -85,56 +94,16 @@ function drawThrusterGlow(context, thrustLevel, flickerFactor) {
 }
 
 function drawHull(context) {
-  context.fillStyle = HULL_DARK_GREY;
-  context.beginPath();
-  context.moveTo(-26, -8);
-  context.lineTo(-38, -20);
-  context.lineTo(-20, -20);
-  context.lineTo(-6, -8);
-  context.closePath();
-  context.fill();
-  context.beginPath();
-  context.moveTo(-26, 8);
-  context.lineTo(-38, 20);
-  context.lineTo(-20, 20);
-  context.lineTo(-6, 8);
-  context.closePath();
-  context.fill();
-
-  context.fillStyle = HULL_DARK_GREY;
-  context.fillRect(-HULL_HALF_LENGTH_PX, -5, 6, 10);
-
-  const bodyGradient = context.createLinearGradient(0, -11, 0, 11);
-  bodyGradient.addColorStop(0, HULL_WHITE);
-  bodyGradient.addColorStop(0.55, HULL_LIGHT_GREY);
-  bodyGradient.addColorStop(1, HULL_DARK_GREY);
-  context.fillStyle = bodyGradient;
-  context.beginPath();
-  context.moveTo(-30, -9);
-  context.lineTo(8, -11);
-  context.quadraticCurveTo(30, -10, 36, 0);
-  context.quadraticCurveTo(30, 10, 8, 11);
-  context.lineTo(-30, 9);
-  context.closePath();
-  context.fill();
-
-  context.fillStyle = thrusterRgba(1);
-  context.fillRect(-24, -9, 4, 18);
-
-  context.fillStyle = WINDOW_SLATE;
-  context.beginPath();
-  context.moveTo(10, -6);
-  context.quadraticCurveTo(20, -7, 25, -1);
-  context.lineTo(10, -1);
-  context.closePath();
-  context.fill();
-
-  context.strokeStyle = HULL_DARK_GREY;
-  context.lineWidth = 1;
-  context.beginPath();
-  context.moveTo(-2, -10.5);
-  context.lineTo(-2, 10.5);
-  context.stroke();
+  if (!shipSpriteLoaded) return;
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = "high";
+  context.drawImage(
+    shipSprite,
+    -SHIP_SPRITE_WIDTH_PX / 2,
+    -SHIP_SPRITE_HEIGHT_PX / 2,
+    SHIP_SPRITE_WIDTH_PX,
+    SHIP_SPRITE_HEIGHT_PX,
+  );
 }
 
 export function renderShip(context, { anchorX, centerY, thrustLevel, timeSeconds, reducedMotion }) {
