@@ -7,6 +7,11 @@ import {
   formatYear,
   formatTemperature,
   formatMoons,
+  formatSpeed,
+  formatLightTime,
+  formatSunlightAge,
+  formatNextStop,
+  distanceToPlanetKm,
 } from "../src/format.js";
 import { PLANETS } from "../src/data/planets.js";
 
@@ -116,4 +121,76 @@ test("formatted values contain no em dashes", () => {
     ].join(" ");
     assert.ok(!text.includes("\u2014"));
   }
+});
+
+test("speed shows Stopped at zero", () => {
+  assert.equal(formatSpeed(0), "Stopped");
+});
+
+test("speed formats every throttle step", () => {
+  assert.equal(formatSpeed(0.0001), "0.0001c · 30 km/s");
+  assert.equal(formatSpeed(0.01), "0.01c · 2,998 km/s");
+  assert.equal(formatSpeed(1), "1c · 299,792 km/s");
+  assert.equal(formatSpeed(10), "10c · 2,997,925 km/s");
+  assert.equal(formatSpeed(100), "100c · 29,979,246 km/s");
+  assert.equal(formatSpeed(1000), "1,000c · 299,792,458 km/s");
+});
+
+test("speed rounds eased values to a readable precision", () => {
+  assert.equal(formatSpeed(0.000123456), "0.00012c · 37 km/s");
+  assert.equal(formatSpeed(0.5), "0.5c · 149,896 km/s");
+  assert.equal(formatSpeed(2.3456), "2.35c · 703,193 km/s");
+  assert.equal(formatSpeed(37.456), "37.5c · 11,229,026 km/s");
+  assert.equal(formatSpeed(456.78), "457c · 136,939,199 km/s");
+});
+
+test("speed shows one decimal of km/s when very slow", () => {
+  assert.equal(formatSpeed(0.00001), "0.00001c · 3 km/s");
+  assert.equal(formatSpeed(0.000001), "0.000001c · 0.3 km/s");
+});
+
+test("light time uses seconds under a minute", () => {
+  assert.equal(formatLightTime(0), "0 seconds");
+  assert.equal(formatLightTime(299_792.458), "1 second");
+  assert.equal(formatLightTime(299_792.458 * 30), "30 seconds");
+});
+
+test("light time rolls 59.6 seconds over to minutes", () => {
+  assert.equal(formatLightTime(299_792.458 * 59.6), "1.0 minutes");
+});
+
+test("light time uses minutes with one decimal under an hour", () => {
+  assert.equal(formatLightTime(20_100_000), "1.1 minutes");
+  assert.equal(formatLightTime(149_600_000), "8.3 minutes");
+  assert.equal(formatLightTime(778_500_000), "43.3 minutes");
+});
+
+test("light time uses hours and minutes beyond an hour", () => {
+  assert.equal(formatLightTime(4_515_000_000), "4 h 11 min");
+  assert.equal(formatLightTime(299_792.458 * 3600), "1 h 0 min");
+  assert.equal(formatLightTime(299_792.458 * 3599.9), "1 h 0 min");
+});
+
+test("sunlight age wraps the light time in a sentence", () => {
+  assert.equal(formatSunlightAge(149_600_000), "Sunlight here is 8.3 minutes old");
+});
+
+test("distance to a planet is measured to its world position and never negative", () => {
+  const mars = PLANETS.find((planet) => planet.id === "mars");
+  assert.equal(distanceToPlanetKm(200_000_000, mars), 28_000_000);
+  assert.equal(distanceToPlanetKm(300_000_000, mars), 0);
+});
+
+test("next stop shows the planet and the remaining distance", () => {
+  const mercury = PLANETS[0];
+  assert.equal(formatNextStop(mercury, 20_100_000), "Mercury · 37,800,000 km");
+});
+
+test("next stop after the last planet is the edge of the map", () => {
+  assert.equal(formatNextStop(null, 4_500_000_000), "Edge of the map");
+});
+
+test("HUD text contains no em dashes", () => {
+  const text = [formatSpeed(0.5), formatSunlightAge(149_600_000), formatNextStop(PLANETS[0], 0)].join(" ");
+  assert.ok(!text.includes("—"));
 });

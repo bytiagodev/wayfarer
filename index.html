@@ -14,6 +14,15 @@
     <canvas id="space" class="space" aria-label="Solar system voyage"></canvas>
     <div class="vignette" aria-hidden="true"></div>
     <div id="hud" class="hud">
+      <div class="hud__readout">
+        <dl class="hud__rows">
+          <div class="hud__row"><dt class="hud__label">From Sun</dt><dd id="hud-distance" class="hud__value"></dd></div>
+          <div class="hud__row"><dt class="hud__label">Next stop</dt><dd id="hud-next-stop" class="hud__value"></dd></div>
+          <div class="hud__row"><dt class="hud__label">Speed</dt><dd id="hud-speed" class="hud__value hud__value--speed"></dd></div>
+        </dl>
+        <p id="hud-sunlight" class="hud__sunlight"></p>
+        <p id="hud-message" class="hud__message" aria-hidden="true"></p>
+      </div>
       <div class="throttle" role="group" aria-label="Throttle">
         <button id="throttle-down" class="throttle__button" type="button" aria-label="Throttle down">&minus;</button>
         <output id="throttle-readout" class="throttle__readout" aria-live="off">Stopped</output>
