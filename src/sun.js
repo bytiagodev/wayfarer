@@ -2,22 +2,22 @@ import { worldToScreenX } from "./camera.js";
 import { bodyDiameterPx, KM_PER_PIXEL } from "./scale.js";
 import { SUN } from "./data/planets.js";
 
+export const SUN_DISPLAY_SCALE = 1 / 3;
 export const SUN_GLOW_EXTENT_RATIO = 0.18;
 export const SUN_CLEARANCE_BEYOND_GLOW_PX = 60;
 export const SUN_CULL_MARGIN_PX = 2;
 
-const SUN_BODY_STOPS = [
-  { offset: 0, color: null },
+const SUN_MID_TONES = [
   { offset: 0.7, color: "#ffe6a8" },
   { offset: 0.88, color: "#ffc766" },
-  { offset: 1, color: null },
 ];
+const SUN_GLOW_INNER_RADIUS_RATIO = 0.98;
 const SUN_GLOW_ALPHA = 0.5;
 
 let cachedColors = null;
 
 export function sunRadiusPx() {
-  return bodyDiameterPx(SUN.diameterKm) / 2;
+  return (bodyDiameterPx(SUN.diameterKm) / 2) * SUN_DISPLAY_SCALE;
 }
 
 export function sunGlowExtentPx(radiusPx = sunRadiusPx()) {
@@ -63,7 +63,7 @@ function hexToRgba(hexColor, alpha) {
 
 function fillGlow(context, centerX, centerY, radiusPx, edgeColor) {
   const outerRadiusPx = sunVisualExtentRadiusPx(radiusPx);
-  const gradient = context.createRadialGradient(centerX, centerY, radiusPx * 0.98, centerX, centerY, outerRadiusPx);
+  const gradient = context.createRadialGradient(centerX, centerY, radiusPx * SUN_GLOW_INNER_RADIUS_RATIO, centerX, centerY, outerRadiusPx);
   gradient.addColorStop(0, hexToRgba(edgeColor, SUN_GLOW_ALPHA));
   gradient.addColorStop(0.35, hexToRgba(edgeColor, SUN_GLOW_ALPHA * 0.35));
   gradient.addColorStop(1, hexToRgba(edgeColor, 0));
@@ -75,10 +75,9 @@ function fillGlow(context, centerX, centerY, radiusPx, edgeColor) {
 
 function fillBody(context, centerX, centerY, radiusPx, colors) {
   const gradient = context.createRadialGradient(centerX, centerY, 0, centerX, centerY, radiusPx);
-  for (const stop of SUN_BODY_STOPS) {
-    const color = stop.color ?? (stop.offset === 0 ? colors.core : colors.edge);
-    gradient.addColorStop(stop.offset, color);
-  }
+  gradient.addColorStop(0, colors.core);
+  for (const tone of SUN_MID_TONES) gradient.addColorStop(tone.offset, tone.color);
+  gradient.addColorStop(1, colors.edge);
   context.beginPath();
   context.arc(centerX, centerY, radiusPx, 0, Math.PI * 2);
   context.fillStyle = gradient;

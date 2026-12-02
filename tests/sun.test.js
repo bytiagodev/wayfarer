@@ -16,8 +16,8 @@ const SCREEN_WIDTH_PX = 1280;
 const MINIMUM_MARGIN_PX = 200;
 const mercury = PLANETS.find((planet) => planet.id === "mercury");
 
-test("Sun radius is half its enlarged diameter", () => {
-  assert.ok(Math.abs(sunRadiusPx() - 1309) < 2);
+test("Sun radius is its enlarged radius at the display scale", () => {
+  assert.ok(Math.abs(sunRadiusPx() - 436.3) < 2);
 });
 
 test("glow extends past the edge and is included in the visual extent", () => {
@@ -29,6 +29,11 @@ test("Mercury stays clear of the Sun at the fixed zoom", () => {
   const mercuryScreenDistancePx = mercury.distanceFromSunKm / KM_PER_PIXEL;
   const mercuryRadiusPx = bodyDiameterPx(mercury.diameterKm) / 2;
   assert.ok(sunRadiusPx() + mercuryRadiusPx + MINIMUM_MARGIN_PX <= mercuryScreenDistancePx);
+});
+
+test("departure leaves open space before Mercury", () => {
+  const mercuryDistancePx = (mercury.distanceFromSunKm - departurePositionKm()) / KM_PER_PIXEL;
+  assert.ok(mercuryDistancePx >= 800);
 });
 
 test("Sun is culled only when its glow is fully off screen", () => {
