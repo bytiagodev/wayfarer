@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About Wayfarer</title>
+  <link rel="preload" href="assets/fonts/IBMPlexMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/InstrumentSans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles/about.css">
+</head>
+<body>
+  <main class="about">
+    <p class="about__back"><a href="index.html">Back to the voyage</a></p>
+
+    <h1 class="about__title">Wayfarer</h1>
+    <p>A voyage from the Sun to the edge of the planets, with every distance at its true scale. Most maps of the solar system squeeze the planets together so they fit on a page. This one does not, which is why most of the trip is empty.</p>
+
+    <h2>What is real</h2>
+    <p>Every distance is real. One pixel on the map always stands for the same number of kilometers, and the numbers on screen are the true ones: distance from the Sun, distance to the next planet, your speed, and how long sunlight has been traveling to reach you.</p>
+
+    <h2>What is not</h2>
+    <p><strong>The planets are lined up.</strong> In reality they are never in a row. Each one sits at its average distance from the Sun, so the gaps between them are the true average gaps.</p>
+    <p><strong>The planets are enlarged.</strong> At true scale they would be smaller than a single pixel, and you would fly past without seeing anything. The planets are drawn on a separate, larger scale, but at the correct sizes relative to each other: Jupiter really is about 11 times wider than Earth.</p>
+    <p><strong>The Sun is drawn smaller.</strong> It is 109 times wider than Earth. At the planets' scale it would reach most of the way to Mercury, so it is shown at a third of that size.</p>
+    <p><strong>The ship is not to any scale.</strong> It is there to give you somewhere to stand.</p>
+    <p><strong>You fly faster than light.</strong> Nothing can. At the speed of a real spacecraft, this trip would take years, so the throttle goes far beyond what physics allows. The speed on screen tells you exactly how far beyond.</p>
+
+    <h2>Data</h2>
+    <p>Planetary figures come from the <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/">NASA Planetary Fact Sheet</a>. Moon counts come from the <a href="https://ssd.jpl.nasa.gov/sats/discovery.html">JPL list of moons</a> recognized by the International Astronomical Union, as of December 2026, and keep growing as new ones are found.</p>
+
+    <h2>Credits</h2>
+    <p>Planet images are public domain, courtesy of NASA and its mission teams. Typefaces: IBM Plex Mono and Instrument Sans, under the SIL Open Font License.</p>
+    <ul id="credit-list" class="credits"></ul>
+  </main>
+  <script type="module" src="src/about.js"></script>
+</body>
+</html>
