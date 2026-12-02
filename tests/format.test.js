@@ -114,6 +114,6 @@ test("formatted values contain no em dashes", () => {
       formatTemperature(planet.meanTemperatureCelsius, planet.temperatureNote),
       formatMoons(planet.moonCount),
     ].join(" ");
-    assert.ok(!text.includes("2014"));
+    assert.ok(!text.includes("\u2014"));
   }
 });
