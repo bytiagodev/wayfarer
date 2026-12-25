@@ -13,7 +13,6 @@ import {
 } from "../src/arrival.js";
 import { PLANETS } from "../src/data/planets.js";
 import { departurePositionKm } from "../src/sun.js";
-import { visualExtentRadiusPx } from "../src/planets.js";
 import { bodyDiameterPx, lightSpeedMultipleToKmPerSecond, KM_PER_PIXEL, EDGE_OF_THE_MAP_KM } from "../src/scale.js";
 import { SHIP_WIDTH_PX } from "../src/ship.js";
 
@@ -165,13 +164,24 @@ test("departure from orbit works and arrives at the following planet", () => {
   assert.equal(second.state.positionKm, orbitPositionKm(PLANETS[1]));
 });
 
-test("the orbit point keeps the ship clear of the planet's visual extent", () => {
+for (const planet of PLANETS) {
+  test(`the slowest speed still stops at ${planet.id}`, () => {
+    const state = {
+      ...settledCruiseState(0.0001, orbitPositionKm(planet) - 1_000),
+      nextStopIndex: PLANETS.indexOf(planet),
+    };
+    const run = runUntilArrival(state, 0.0001);
+    assert.equal(run.frames.at(-1).arrivedAtStopId, planet.id);
+    assert.equal(run.state.positionKm, orbitPositionKm(planet));
+  });
+}
+
+test("the ship parks the same distance from every globe, in front of Saturn's rings", () => {
   for (const planet of PLANETS) {
     const radiusPx = bodyDiameterPx(planet.diameterKm) / 2;
-    const extentPx = visualExtentRadiusPx(planet.id, radiusPx);
-    const shipNoseToPlanetCenterPx = (planet.distanceFromSunKm - orbitPositionKm(planet)) / KM_PER_PIXEL - SHIP_WIDTH_PX / 2;
-    assert.ok(Math.abs(shipNoseToPlanetCenterPx - (extentPx + ORBIT_MARGIN_PX)) < 1e-6);
-    assert.ok(shipNoseToPlanetCenterPx - extentPx >= ORBIT_MARGIN_PX - 1e-6);
+    const noseToGlobePx =
+      (planet.distanceFromSunKm - orbitPositionKm(planet)) / KM_PER_PIXEL - SHIP_WIDTH_PX / 2 - radiusPx;
+    assert.ok(Math.abs(noseToGlobePx - ORBIT_MARGIN_PX) < 1e-6, planet.id);
   }
 });
 

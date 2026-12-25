@@ -1,10 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  PLANET_SHADING,
-  ringOuterRadiusPx,
-  ringInnerRadiusPx,
-  highlightOffsetPx,
+  PLANET_COLORS,
   visualExtentRadiusPx,
   isVisibleOnScreen,
 } from "../src/planets.js";
@@ -13,24 +10,8 @@ import { PLANETS } from "../src/data/planets.js";
 
 const planetById = (id) => PLANETS.find((planet) => planet.id === id);
 
-test("every planet has a shading entry", () => {
-  for (const planet of PLANETS) {
-    assert.ok(PLANET_SHADING[planet.id], planet.id);
-    assert.match(PLANET_SHADING[planet.id].highlight, /^#[0-9a-f]{6}$/);
-    assert.match(PLANET_SHADING[planet.id].shadow, /^#[0-9a-f]{6}$/);
-  }
-});
-
-test("highlight is offset toward the Sun on the left", () => {
-  assert.ok(highlightOffsetPx(50) < 0);
-  assert.equal(highlightOffsetPx(100), 2 * highlightOffsetPx(50));
-  assert.ok(Math.abs(highlightOffsetPx(50)) < 50);
-});
-
-test("Saturn ring reaches about 2.3 planet radii and has a hole", () => {
-  assert.ok(Math.abs(ringOuterRadiusPx(100) - 230) < 1e-9);
-  assert.ok(ringInnerRadiusPx(100) > 100);
-  assert.ok(ringInnerRadiusPx(100) < ringOuterRadiusPx(100));
+test("every planet has a colour to show until its photograph loads", () => {
+  for (const planet of PLANETS) assert.match(PLANET_COLORS[planet.id], /^#[0-9a-f]{6}$/, planet.id);
 });
 
 test("only Saturn extends past its disc", () => {

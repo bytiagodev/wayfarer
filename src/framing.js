@@ -2,8 +2,8 @@ import { CAMERA_ANCHOR_FRACTION } from "./camera.js";
 import { sunRadiusPx, departurePositionKm } from "./sun.js";
 import { SHIP_WIDTH_PX } from "./ship.js";
 
-export const NARROW_MAX_WIDTH_PX = 640;
-export const NARROW_ANCHOR_FRACTION = 0.3;
+export const NARROW_MAX_WIDTH_PX = 700;
+export const NARROW_ANCHOR_FRACTION = 0.2;
 export const DEPARTURE_LIMB_MARGIN_FRACTION = 0.06;
 export const DEPARTURE_ANCHOR_MAX_FRACTION = 0.8;
 export const FRAMING_EDGE_MARGIN_PX = 16;
@@ -11,8 +11,9 @@ export const SHEET_TOP_CLEARANCE_PX = 12;
 export const FRAMING_EASE_TIME_CONSTANT_SECONDS = 0.35;
 export const FRAMING_SNAP_THRESHOLD_PX = 0.5;
 
-export function isNarrowScreen(widthPx) {
-  return widthPx <= NARROW_MAX_WIDTH_PX;
+// An upright phone. The stylesheet switches at the same point.
+export function isNarrowScreen(widthPx, heightPx = Infinity) {
+  return widthPx <= NARROW_MAX_WIDTH_PX && heightPx >= widthPx;
 }
 
 export function anchorFractionForWidth(widthPx) {

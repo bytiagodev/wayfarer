@@ -10,21 +10,24 @@ export function ribbonFraction(positionKm) {
   return Math.min(1, Math.max(0, fraction));
 }
 
+const NAMED_FROM_FRACTION = 0.1;
+
 export function createRibbon({ hudElement }) {
   const ribbonElement = document.createElement("div");
   ribbonElement.className = "ribbon";
   ribbonElement.setAttribute("aria-hidden", "true");
 
-  const lineElement = document.createElement("div");
-  lineElement.className = "ribbon__line";
-  ribbonElement.append(lineElement);
-
   for (const planet of PLANETS) {
-    const tickElement = document.createElement("div");
-    tickElement.className = "ribbon__tick";
-    tickElement.style.left = `${ribbonFraction(planet.distanceFromSunKm) * 100}%`;
-    tickElement.title = planet.name;
+    const fraction = ribbonFraction(planet.distanceFromSunKm);
+    const tickElement = document.createElement("span");
+    tickElement.style.left = `${fraction * 100}%`;
     ribbonElement.append(tickElement);
+    // The first four planets are too close together to name.
+    if (fraction < NAMED_FROM_FRACTION) continue;
+    const nameElement = document.createElement("b");
+    nameElement.style.left = `${fraction * 100}%`;
+    nameElement.textContent = planet.name;
+    ribbonElement.append(nameElement);
   }
 
   const shipDotElement = document.createElement("div");

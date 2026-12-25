@@ -3,55 +3,58 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="A true-scale voyage across the solar system. Distances are real, planets are enlarged, and space is mostly space.">
-  <meta name="theme-color" content="#05060a">
-  <meta property="og:title" content="Wayfarer">
-  <meta property="og:description" content="A true-scale voyage across the solar system. Distances are real, planets are enlarged, and space is mostly space.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://bytiagodev.github.io/wayfarer/">
-  <meta property="og:image" content="https://bytiagodev.github.io/wayfarer/assets/og/wayfarer-og.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="A small ship flies right from the edge of the Sun into empty space, with the words Wayfarer. Space is mostly space.">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Wayfarer">
-  <meta name="twitter:description" content="A true-scale voyage across the solar system. Distances are real, planets are enlarged, and space is mostly space.">
-  <meta name="twitter:image" content="https://bytiagodev.github.io/wayfarer/assets/og/wayfarer-og.png">
+  <title>Wayfarer</title>
+  <meta name="description" content="A small ship flies from the Sun to Neptune with every distance at true scale. NASA photographs, a road sign that counts down the kilometres, and mostly empty space.">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://bytiagodev.github.io/wayfarer/">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-  <title>Wayfarer</title>
-  <link rel="preload" href="assets/fonts/IBMPlexMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/InstrumentSans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/Overpass-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles/font.css">
   <link rel="stylesheet" href="styles/main.css">
-  <link rel="stylesheet" href="styles/links.css">
+  <link rel="preload" href="assets/ship/ship.webp" as="image">
+  <link rel="preload" href="assets/sun.webp" as="image">
+  <meta property="og:title" content="Wayfarer">
+  <meta property="og:description" content="A small ship flies from the Sun to Neptune with every distance at true scale. NASA photographs, a road sign that counts down the kilometres, and mostly empty space.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://bytiagodev.github.io/wayfarer/">
+  <meta property="og:image" content="https://bytiagodev.github.io/wayfarer/assets/og/wayfarer-og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A spacecraft leaves the Sun beside a green road sign: Mercury 37,780,301 km, Venus 88,080,301 km, Neptune 4,494,880,301 km.">
+  <meta name="twitter:card" content="summary_large_image">
   <script type="module" src="src/main.js"></script>
 </head>
 <body>
   <main class="stage">
-    <h1 class="visually-hidden">Wayfarer</h1>
-    <canvas id="space" class="space" role="img" aria-label="A small ship flying from the Sun toward Neptune across a true-scale, two-dimensional view of the solar system. The same facts are in the readout and cards."></canvas>
-    <div class="vignette" aria-hidden="true"></div>
+    <canvas id="space" class="space" role="img" aria-label="A small ship flying from the Sun toward Neptune, with every distance at true scale. The sign and the cards give the same facts in words."></canvas>
+    <div id="title" class="title">
+      <h1>Wayfarer</h1>
+      <p>The solar system at true scale. Every distance is real, so most of the trip is empty.</p>
+    </div>
     <div id="hud" class="hud">
-      <div class="hud__readout">
-        <dl class="hud__rows">
-          <div class="hud__row"><dt class="hud__label">From Sun</dt><dd id="hud-distance" class="hud__value"></dd></div>
-          <div class="hud__row"><dt class="hud__label">Next stop</dt><dd id="hud-next-stop" class="hud__value"></dd></div>
-          <div class="hud__row"><dt class="hud__label">Speed</dt><dd id="hud-speed" class="hud__value hud__value--speed"></dd></div>
-        </dl>
-        <p id="hud-sunlight" class="hud__sunlight"></p>
+      <div class="hud__top">
+        <dl id="sign" class="sign" aria-label="Distances ahead"></dl>
+        <a class="about-link" href="about.html">About</a>
+        <p class="hud__sun"><span id="hud-distance"></span> <span id="hud-sunlight"></span></p>
         <p id="hud-message" class="hud__message" aria-hidden="true"></p>
       </div>
       <div class="controls">
-        <div class="throttle" role="group" aria-label="Throttle">
-          <button id="throttle-down" class="throttle__button" type="button" aria-label="Throttle down" aria-disabled="true">&minus;</button>
-          <output id="throttle-readout" class="throttle__readout" aria-live="polite" aria-atomic="true">Stopped</output>
-          <button id="throttle-up" class="throttle__button" type="button" aria-label="Throttle up">+</button>
+        <p class="speed">
+          <output id="throttle-readout" class="speed__step" aria-live="polite" aria-atomic="true">Stopped</output>
+          <span id="eta" class="speed__eta"></span>
+        </p>
+        <div id="gauge" class="gauge" aria-hidden="true"></div>
+        <div class="buttons">
+          <button id="throttle-down" class="button" type="button" aria-label="Slower" aria-disabled="true">&minus;</button>
+          <button id="throttle-up" class="button" type="button" aria-label="Faster">+</button>
+          <button id="next-stop" class="button button--go" type="button" aria-disabled="false">Next stop</button>
         </div>
-        <button id="next-stop" class="throttle__button throttle__button--wide" type="button" aria-disabled="false">Next stop</button>
       </div>
     </div>
-    <a class="about-link" href="about.html">About</a>
+    <button id="reopen" class="button reopen" type="button" hidden></button>
     <aside id="card" class="card"></aside>
+    <noscript><p class="no-script">Wayfarer needs JavaScript to fly the ship. The <a href="about.html">About page</a> works without it.</p></noscript>
     <p id="announcer" class="visually-hidden" aria-live="polite"></p>
   </main>
 </body>

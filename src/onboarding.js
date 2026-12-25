@@ -1,26 +1,17 @@
-import { MESSAGES } from "./data/planets.js";
-
-export function createOnboarding({ hudElement, announcerElement }) {
-  const lineElement = document.createElement("p");
-  lineElement.className = "onboarding";
-  lineElement.textContent = MESSAGES.departure;
-  lineElement.setAttribute("aria-hidden", "true");
-  hudElement.append(lineElement);
-
-  let dismissed = false;
-
-  function setDismissed(nextDismissed) {
-    dismissed = nextDismissed;
-    lineElement.classList.toggle("onboarding--dismissed", dismissed);
-  }
+export function createOnboarding({ titleElement, hud }) {
+  let dismissed = true;
 
   function show() {
-    setDismissed(false);
-    announcerElement.textContent = MESSAGES.departure;
+    dismissed = false;
+    titleElement.classList.remove("title--gone");
+    hud.showMessage("departure", { stay: true });
   }
 
   function dismiss() {
-    setDismissed(true);
+    titleElement.classList.add("title--gone");
+    if (dismissed) return;
+    dismissed = true;
+    hud.clearMessage();
   }
 
   return { show, dismiss, isDismissed: () => dismissed };

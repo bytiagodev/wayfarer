@@ -2,41 +2,53 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A true-scale voyage across the solar system. Distances are real, planets are enlarged, and space is mostly space.">
-  <meta name="theme-color" content="#05060a">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>About Wayfarer</title>
+  <meta name="description" content="What is real in Wayfarer, what is not, and where the photographs and figures come from.">
+  <meta name="theme-color" content="#000000">
   <link rel="canonical" href="https://bytiagodev.github.io/wayfarer/about.html">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-  <title>About Wayfarer</title>
-  <link rel="preload" href="assets/fonts/IBMPlexMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/InstrumentSans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/Overpass-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles/font.css">
   <link rel="stylesheet" href="styles/about.css">
 </head>
 <body>
   <main class="about">
-    <p class="about__back"><a href="index.html">Back to the voyage</a></p>
+    <a class="back" href="./">Back to the voyage</a>
 
-    <h1 class="about__title">Wayfarer</h1>
-    <p>A voyage from the Sun to the edge of the planets, with every distance at its true scale. Most maps of the solar system squeeze the planets together so they fit on a page. This one does not, which is why most of the trip is empty.</p>
+    <h1>About Wayfarer</h1>
+    <p>Most maps of the solar system squeeze the planets together so they fit on a page. This one keeps every distance, which is why most of the trip is empty.</p>
 
     <h2>What is real</h2>
-    <p>Every distance is real. One pixel on the map always stands for the same number of kilometers, and the numbers on screen are the true ones: distance from the Sun, distance to the next planet, your speed, and how long sunlight has been traveling to reach you.</p>
+    <p>Every distance. One pixel always stands for 35,000 km, and the numbers on the sign are the true ones. So are the figures on each planet's card and the time sunlight takes to reach you.</p>
 
     <h2>What is not</h2>
-    <p><strong>The planets are lined up.</strong> In reality they are never in a row. Each one sits at its average distance from the Sun, so the gaps between them are the true average gaps.</p>
-    <p><strong>The planets are enlarged.</strong> At true scale they would be smaller than a single pixel, and you would fly past without seeing anything. The planets are drawn on a separate, larger scale, but at the correct sizes relative to each other: Jupiter really is about 11 times wider than Earth.</p>
+    <p><strong>The planets are lined up.</strong> In reality they are never in a row. Each one sits at its average distance from the Sun.</p>
+    <p><strong>The planets are enlarged.</strong> At true scale half of them would be smaller than a pixel, and Jupiter would be four pixels wide. They keep their sizes relative to each other: Jupiter really is about 11 times wider than Earth. The small ones also get a magnified view beside them.</p>
     <p><strong>The Sun is drawn smaller.</strong> It is 109 times wider than Earth. At the planets' scale it would reach most of the way to Mercury, so it is shown at a third of that size.</p>
-    <p><strong>The ship is not to any scale.</strong> It is there to give you somewhere to stand.</p>
-    <p><strong>You fly faster than light.</strong> Nothing can. At the speed of a real spacecraft, this trip would take years, so the throttle goes far beyond what physics allows. The speed on screen tells you exactly how far beyond.</p>
+    <p><strong>The ship has no scale.</strong> It is the Apollo 15 command ship, which carried three astronauts to the Moon in 1971.</p>
+    <p><strong>You fly faster than light.</strong> Nothing can. At the speed of a real spacecraft this trip would take years.</p>
+    <p><strong>Some colours are not what you would see.</strong> The Sun was photographed in ultraviolet, which eyes cannot see, and coloured orange afterwards. The colours of Mercury, Venus and Neptune were changed to bring out detail.</p>
 
     <h2>Data</h2>
-    <p>Planetary figures come from the <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/">NASA Planetary Fact Sheet</a>. Moon counts come from the <a href="https://ssd.jpl.nasa.gov/sats/discovery.html">JPL list of moons</a> recognized by the International Astronomical Union, as of December 2026, and keep growing as new ones are found.</p>
+    <p>The figures come from the <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/">NASA Planetary Fact Sheet</a>. The moon counts come from <a href="https://ssd.jpl.nasa.gov/sats/discovery.html">JPL's list of moons</a> recognised by the International Astronomical Union, as of December 2026.</p>
 
-    <h2>Credits</h2>
-    <p>Planet images are public domain, courtesy of NASA and its mission teams. Typefaces: IBM Plex Mono and Instrument Sans, under the SIL Open Font License.</p>
-    <ul id="credit-list" class="credits"></ul>
+    <h2>Photographs</h2>
+    <p>All of them are public domain, from NASA and its mission teams. I cut them out and darkened the side of most planets that faces away from the Sun. Saturn is turned around so that its lit side faces the Sun.</p>
+    <ul class="credits">
+      <li><img src="assets/sun.webp" alt="" loading="lazy"><span><strong>Sun</strong>NASA/SDO, 19 August 2010. <a href="https://commons.wikimedia.org/wiki/File:The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg">Original photograph of the Sun</a></span></li>
+      <li><img src="assets/planets/mercury.webp" alt="" loading="lazy"><span><strong>Mercury</strong>NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington. <a href="https://images.nasa.gov/details/GSFC_20171208_Archive_e001545">Original photograph of Mercury</a></span></li>
+      <li><img src="assets/planets/venus.webp" alt="" loading="lazy"><span><strong>Venus</strong>NASA/JPL-Caltech. <a href="https://science.nasa.gov/photojournal/venus-from-mariner-10/">Original photograph of Venus</a></span></li>
+      <li><img src="assets/planets/earth.webp" alt="" loading="lazy"><span><strong>Earth</strong>NASA. <a href="https://science.nasa.gov/photojournal/earth/">Original photograph of Earth</a></span></li>
+      <li><img src="assets/planets/mars.webp" alt="" loading="lazy"><span><strong>Mars</strong>JPL/NASA/STScI. <a href="https://science.nasa.gov/photojournal/springtime-on-mars-hubbles-best-view-of-the-red-planet/">Original photograph of Mars</a></span></li>
+      <li><img src="assets/planets/jupiter.webp" alt="" loading="lazy"><span><strong>Jupiter</strong>NASA/JPL/University of Arizona. <a href="https://science.nasa.gov/photojournal/pj-high-resolution-globe-of-jupiter/">Original photograph of Jupiter</a></span></li>
+      <li><img src="assets/planets/saturn.webp" alt="" loading="lazy"><span><strong>Saturn</strong>NASA/JPL/Space Science Institute. <a href="https://science.nasa.gov/photojournal/the-greatest-saturn-portrait-yet/">Original photograph of Saturn</a></span></li>
+      <li><img src="assets/planets/uranus.webp" alt="" loading="lazy"><span><strong>Uranus</strong>NASA/JPL-Caltech. <a href="https://science.nasa.gov/photojournal/uranus-as-seen-by-nasas-voyager-2/">Original photograph of Uranus</a></span></li>
+      <li><img src="assets/planets/neptune.webp" alt="" loading="lazy"><span><strong>Neptune</strong>NASA/JPL. <a href="https://science.nasa.gov/photojournal/neptune-full-disk-view/">Original photograph of Neptune</a></span></li>
+      <li><img src="assets/ship/ship.webp" alt="" loading="lazy"><span><strong>Ship</strong>NASA, Apollo 15, 2 August 1971. <a href="https://commons.wikimedia.org/wiki/File:Apollo_CSM_lunar_orbit.jpg">Original photograph</a></span></li>
+    </ul>
+    <p>The typeface is <a href="https://github.com/RedHatOfficial/Overpass">Overpass</a>, based on the lettering of American road signs and used under the SIL Open Font License.</p>
   </main>
-  <script type="module" src="src/about.js"></script>
 </body>
 </html>

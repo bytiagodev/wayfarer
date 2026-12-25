@@ -1,48 +1,19 @@
-export const SHIP_SPRITE_WIDTH_PX = 76;
-export const SHIP_WIDTH_PX = SHIP_SPRITE_WIDTH_PX;
-export const SHIP_SPRITE_HEIGHT_PX = 42;
-export const SHIP_SPRITE_URL = "assets/ship/ship.webp";
-export const BOB_AMPLITUDE_PX = 3;
-export const BOB_PERIOD_SECONDS = 6;
-export const FLICKER_AMPLITUDE = 0.12;
+export const SHIP_WIDTH_PX = 104;
+export const BOB_AMPLITUDE_PX = 2;
+export const BOB_PERIOD_SECONDS = 7;
+export const FLICKER_AMPLITUDE = 0.08;
 
-const ENGINE_NOZZLE_INSET_PX = 5;
-const ENGINE_X_PX = -SHIP_SPRITE_WIDTH_PX / 2 + ENGINE_NOZZLE_INSET_PX;
-const GLOW_BASE_RADIUS_PX = 6;
-const GLOW_RADIUS_PER_THRUST_PX = 46;
-const FLAME_LENGTH_PER_THRUST_PX = 34;
-const FLAME_HALF_WIDTH_PX = 4;
-const FALLBACK_THRUSTER_COLOR = "#6fd6ff";
+export const SHIP_PHOTO_URL = "assets/ship/ship.webp";
+const SHIP_PHOTO_WIDTH_PX = 109;
+const SHIP_PHOTO_HEIGHT_PX = 57;
+const SHIP_PHOTO_RAISED_PX = 1.5;
+const ENGINE_X_PX = -SHIP_WIDTH_PX * 0.44;
+const ENGINE_HALF_WIDTH_PX = 11;
 
-let shipSprite = null;
-let shipSpriteLoaded = false;
-
+let shipPhoto = null;
 if (typeof Image !== "undefined") {
-  shipSprite = new Image();
-  shipSprite.addEventListener("load", () => {
-    shipSpriteLoaded = true;
-  });
-  shipSprite.src = SHIP_SPRITE_URL;
-}
-
-let cachedThrusterRgb = null;
-
-function thrusterRgb() {
-  if (cachedThrusterRgb) return cachedThrusterRgb;
-  let color = FALLBACK_THRUSTER_COLOR;
-  if (typeof document !== "undefined") {
-    const fromStyles = getComputedStyle(document.documentElement)
-      .getPropertyValue("--color-thruster")
-      .trim();
-    if (/^#[0-9a-f]{6}$/i.test(fromStyles)) color = fromStyles;
-  }
-  cachedThrusterRgb = [1, 3, 5].map((offset) => parseInt(color.slice(offset, offset + 2), 16));
-  return cachedThrusterRgb;
-}
-
-function thrusterRgba(alpha) {
-  const [red, green, blue] = thrusterRgb();
-  return `rgba(${red}, ${green}, ${blue}, ${alpha.toFixed(3)})`;
+  shipPhoto = new Image();
+  shipPhoto.src = SHIP_PHOTO_URL;
 }
 
 export function idleBobOffsetPx(timeSeconds, reducedMotion) {
@@ -52,66 +23,63 @@ export function idleBobOffsetPx(timeSeconds, reducedMotion) {
 
 export function thrusterFlickerFactor(timeSeconds, reducedMotion) {
   if (reducedMotion) return 1;
-  const wobble =
-    0.6 * Math.sin(timeSeconds * 31) + 0.4 * Math.sin(timeSeconds * 53 + 1.7);
+  const wobble = 0.6 * Math.sin(timeSeconds * 31) + 0.4 * Math.sin(timeSeconds * 53 + 1.7);
   return 1 + FLICKER_AMPLITUDE * wobble;
 }
 
-function drawThrusterGlow(context, thrustLevel, flickerFactor) {
-  const intensity = thrustLevel * flickerFactor;
-  const glowRadiusPx = GLOW_BASE_RADIUS_PX + GLOW_RADIUS_PER_THRUST_PX * intensity;
-  const glow = context.createRadialGradient(ENGINE_X_PX, 0, 0, ENGINE_X_PX, 0, glowRadiusPx);
-  glow.addColorStop(0, thrusterRgba(Math.min(1, 0.9 * intensity + 0.1 * thrustLevel)));
-  glow.addColorStop(0.35, thrusterRgba(0.35 * intensity));
-  glow.addColorStop(1, thrusterRgba(0));
-  context.fillStyle = glow;
-  context.beginPath();
-  context.arc(ENGINE_X_PX, 0, glowRadiusPx, 0, Math.PI * 2);
-  context.fill();
+const PLUME_TEXTURE_WIDTH = 160;
+const PLUME_TEXTURE_HEIGHT = 96;
+const PLUME_NOZZLE_SHARE = 0.24;
 
-  const flameLengthPx = FLAME_LENGTH_PER_THRUST_PX * intensity;
-  const flame = context.createLinearGradient(ENGINE_X_PX, 0, ENGINE_X_PX - flameLengthPx, 0);
-  flame.addColorStop(0, "rgba(255, 255, 255, 0.95)");
-  flame.addColorStop(0.25, thrusterRgba(0.9));
-  flame.addColorStop(1, thrusterRgba(0));
-  context.fillStyle = flame;
-  context.beginPath();
-  context.moveTo(ENGINE_X_PX, -FLAME_HALF_WIDTH_PX);
-  context.quadraticCurveTo(
-    ENGINE_X_PX - flameLengthPx * 0.5,
-    -FLAME_HALF_WIDTH_PX * 0.9,
-    ENGINE_X_PX - flameLengthPx,
-    0,
-  );
-  context.quadraticCurveTo(
-    ENGINE_X_PX - flameLengthPx * 0.5,
-    FLAME_HALF_WIDTH_PX * 0.9,
-    ENGINE_X_PX,
-    FLAME_HALF_WIDTH_PX,
-  );
-  context.closePath();
-  context.fill();
+let plumeTexture = null;
+
+// In space nothing holds an engine's exhaust together: it spreads and fades.
+function buildPlumeTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = PLUME_TEXTURE_WIDTH;
+  canvas.height = PLUME_TEXTURE_HEIGHT;
+  const context = canvas.getContext("2d");
+  const pixels = context.createImageData(PLUME_TEXTURE_WIDTH, PLUME_TEXTURE_HEIGHT);
+  for (let y = 0; y < PLUME_TEXTURE_HEIGHT; y += 1) {
+    const fromAxis = Math.abs((2 * (y + 0.5)) / PLUME_TEXTURE_HEIGHT - 1);
+    for (let x = 0; x < PLUME_TEXTURE_WIDTH; x += 1) {
+      const away = 1 - (x + 0.5) / PLUME_TEXTURE_WIDTH;
+      const halfWidth = PLUME_NOZZLE_SHARE + (0.75 - PLUME_NOZZLE_SHARE) * away;
+      const across = Math.exp(-3.2 * (fromAxis / halfWidth) ** 2);
+      const alpha = across * (1 - away) ** 2.4 * (0.45 + 0.55 * Math.exp(-9 * away));
+      const index = 4 * (y * PLUME_TEXTURE_WIDTH + x);
+      pixels.data[index] = 255 - 60 * Math.min(1, away * 2);
+      pixels.data[index + 1] = 244 - 26 * Math.min(1, away * 2);
+      pixels.data[index + 2] = 228 + 27 * Math.min(1, away * 2);
+      pixels.data[index + 3] = 255 * alpha;
+    }
+  }
+  context.putImageData(pixels, 0, 0);
+  return canvas;
 }
 
-function drawHull(context) {
-  if (!shipSpriteLoaded) return;
-  context.imageSmoothingEnabled = true;
-  context.imageSmoothingQuality = "high";
-  context.drawImage(
-    shipSprite,
-    -SHIP_SPRITE_WIDTH_PX / 2,
-    -SHIP_SPRITE_HEIGHT_PX / 2,
-    SHIP_SPRITE_WIDTH_PX,
-    SHIP_SPRITE_HEIGHT_PX,
-  );
+function drawPlume(context, thrustLevel, flickerFactor) {
+  plumeTexture ??= buildPlumeTexture();
+  const lengthPx = 30 + 130 * thrustLevel * flickerFactor;
+  const heightPx = (2 * ENGINE_HALF_WIDTH_PX) / PLUME_NOZZLE_SHARE;
+  context.globalAlpha = Math.min(1, 0.35 + thrustLevel);
+  context.drawImage(plumeTexture, ENGINE_X_PX + 4 - lengthPx, -heightPx / 2, lengthPx, heightPx);
+  context.globalAlpha = 1;
 }
 
 export function renderShip(context, { anchorX, centerY, thrustLevel, timeSeconds, reducedMotion }) {
   context.save();
   context.translate(anchorX, centerY + idleBobOffsetPx(timeSeconds, reducedMotion));
-  if (thrustLevel > 0) {
-    drawThrusterGlow(context, thrustLevel, thrusterFlickerFactor(timeSeconds, reducedMotion));
+  if (thrustLevel > 0) drawPlume(context, thrustLevel, thrusterFlickerFactor(timeSeconds, reducedMotion));
+  if (shipPhoto?.naturalWidth > 0) {
+    context.imageSmoothingQuality = "high";
+    context.drawImage(
+      shipPhoto,
+      -SHIP_PHOTO_WIDTH_PX / 2,
+      -SHIP_PHOTO_HEIGHT_PX / 2 + SHIP_PHOTO_RAISED_PX,
+      SHIP_PHOTO_WIDTH_PX,
+      SHIP_PHOTO_HEIGHT_PX,
+    );
   }
-  drawHull(context);
   context.restore();
 }

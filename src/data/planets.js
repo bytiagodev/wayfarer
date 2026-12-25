@@ -26,7 +26,7 @@ export const PLANETS = [
     fact: "A single day on Mercury lasts about 176 Earth days, twice as long as its year.",
     image: {
       path: "assets/planets/mercury.webp",
-      alt: "Enhanced-colour view of Mercury, a cratered grey-brown globe tinted blue and tan, on a black background.",
+      alt: "Enhanced-colour view of Mercury, a cratered grey-brown globe tinted blue and tan.",
       credit: "NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington",
       sourceUrl: "https://images.nasa.gov/details/GSFC_20171208_Archive_e001545",
     },
@@ -42,15 +42,15 @@ export const PLANETS = [
     temperatureNote: null,
     moonCount: 0,
     copy: [
-      "Almost Earth's twin in size, and nothing like it underneath.",
-      "Its thick carbon dioxide atmosphere traps heat so well that the surface is hot enough to melt lead.",
+      "Almost the same size as Earth.",
+      "Its thick carbon dioxide air traps so much heat that lead would melt on the surface.",
     ],
     fact: "It is the hottest planet, hotter than Mercury despite being almost twice as far from the Sun.",
     image: {
       path: "assets/planets/venus.webp",
       alt: "Venus as a pale cream globe wrapped in unbroken cloud, seen by Mariner 10.",
       credit: "NASA/JPL-Caltech",
-      sourceUrl: "https://photojournal.jpl.nasa.gov/catalog/PIA23791",
+      sourceUrl: "https://science.nasa.gov/photojournal/venus-from-mariner-10/",
     },
   },
   {
@@ -64,16 +64,16 @@ export const PLANETS = [
     temperatureNote: null,
     moonCount: 1,
     copy: [
-      "Home, 8.3 light minutes from the Sun.",
-      "Every person who has ever lived, lived here.",
-      "It is still the only place known to hold life at all.",
+      "Home. Sunlight takes 8.3 minutes to get here.",
+      "Everyone who has ever lived, lived here.",
+      "No life has been found anywhere else.",
     ],
     fact: "It is the densest planet in the solar system.",
     image: {
       path: "assets/planets/earth.webp",
       alt: "Earth as a blue and white globe with North America and the Gulf of Mexico at the centre.",
       credit: "NASA",
-      sourceUrl: "https://photojournal.jpl.nasa.gov/catalog/PIA18033",
+      sourceUrl: "https://science.nasa.gov/photojournal/earth/",
     },
   },
   {
@@ -95,7 +95,7 @@ export const PLANETS = [
       path: "assets/planets/mars.webp",
       alt: "Mars as a rust-coloured globe with dark surface markings and a white polar cap at the top.",
       credit: "JPL/NASA/STScI",
-      sourceUrl: "https://photojournal.jpl.nasa.gov/catalog/PIA01253",
+      sourceUrl: "https://science.nasa.gov/photojournal/springtime-on-mars-hubbles-best-view-of-the-red-planet/",
     },
   },
   {
@@ -110,14 +110,14 @@ export const PLANETS = [
     moonCount: 115,
     copy: [
       "Jupiter holds more than twice the material of everything else orbiting the Sun combined.",
-      "Its Great Red Spot is a storm twice as wide as Earth, and it has been watched for more than 300 years.",
+      "Its Great Red Spot is a storm wider than Earth. Astronomers have followed it since the 1800s.",
     ],
     fact: "The largest planet spins the fastest: a day lasts under 10 hours.",
     image: {
       path: "assets/planets/jupiter.webp",
       alt: "Jupiter's banded cream, white and brown cloud tops with the Great Red Spot and a small moon shadow.",
       credit: "NASA/JPL/University of Arizona",
-      sourceUrl: "https://photojournal.jpl.nasa.gov/catalog/PIA02873",
+      sourceUrl: "https://science.nasa.gov/photojournal/pj-high-resolution-globe-of-jupiter/",
     },
   },
   {
@@ -131,7 +131,7 @@ export const PLANETS = [
     temperatureNote: "at 1 bar pressure",
     moonCount: 293,
     copy: [
-      "Its rings reach out about 282,000 km from the planet, yet in most places they are only about 10 meters thick.",
+      "Its rings reach out about 282,000 km from the planet, yet in most places they are about 10 metres thick.",
       "They are made of ice and rock, from dust-sized grains to chunks as big as a house.",
     ],
     fact: "It is less dense than water.",
@@ -139,7 +139,7 @@ export const PLANETS = [
       path: "assets/planets/saturn.webp",
       alt: "Saturn as a pale gold globe encircled by its wide, tilted rings, which cast a shadow on the planet.",
       credit: "NASA/JPL/Space Science Institute",
-      sourceUrl: "https://photojournal.jpl.nasa.gov/catalog/PIA06193",
+      sourceUrl: "https://science.nasa.gov/photojournal/the-greatest-saturn-portrait-yet/",
     },
   },
   {
@@ -161,7 +161,7 @@ export const PLANETS = [
       path: "assets/planets/uranus.webp",
       alt: "Uranus as a smooth, pale blue-green globe with almost no visible features.",
       credit: "NASA/JPL-Caltech",
-      sourceUrl: "https://photojournal.jpl.nasa.gov/catalog/PIA18182",
+      sourceUrl: "https://science.nasa.gov/photojournal/uranus-as-seen-by-nasas-voyager-2/",
     },
   },
   {
@@ -183,7 +183,7 @@ export const PLANETS = [
       path: "assets/planets/neptune.webp",
       alt: "Neptune as a deep blue globe with the dark oval of the Great Dark Spot and streaks of bright cloud.",
       credit: "NASA/JPL",
-      sourceUrl: "https://photojournal.jpl.nasa.gov/catalog/PIA01492",
+      sourceUrl: "https://science.nasa.gov/photojournal/neptune-full-disk-view/",
     },
   },
 ];
@@ -195,14 +195,15 @@ export const ASTEROID_BELT = {
 };
 
 export const MESSAGES = {
-  departure: "This is the Sun. Everything ahead sits at its true distance. Throttle up to fly, or press Next stop.",
+  departure: "Press Next stop to fly to Mercury, or press + to set your own speed.",
   lightSpeedCrossed: "Faster than light. No ship can do this, but at real speeds this trip would take years.",
-  asteroidBeltEntered: "Asteroid belt. The nearest asteroid is probably about 3 million km away.",
-  asteroidBeltCleared: "Asteroid belt cleared. Nothing hit you. Nothing ever does.",
+  firstStep: "This is as fast as a space probe. Press + again to go faster.",
+  asteroidBeltEntered: "The asteroid belt. The nearest asteroid is probably about 3 million km away.",
+  asteroidBeltCleared: "You are through the asteroid belt. You saw nothing, because it is almost all empty.",
   edgeOfTheMap: [
-    "That was the last planet. Out here the Sun is just the brightest star in the sky, and its light is over four hours old.",
-    "Pluto is still ahead, about 9 AU further out. It was reclassified as a dwarf planet in 2006, and it is no less wonderful for it.",
-    "Somewhere beyond, two spacecraft named Voyager, launched in 1977, are still traveling outward. Voyager 1 is the most distant object humans have ever made.",
+    "That was the last planet. From here the Sun is only the brightest star, and its light is over four hours old.",
+    "Pluto is about 1.2 billion km further on. It has been classed as a dwarf planet since 2006.",
+    "Two Voyager spacecraft, launched in 1977, are still travelling outwards. Voyager 1 is the most distant object ever made.",
     "Space is mostly space.",
   ],
 };

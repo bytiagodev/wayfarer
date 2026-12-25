@@ -9,6 +9,7 @@ import {
   easeToward,
   easeFraming,
   minimumAnchorPx,
+  isNarrowScreen,
   NARROW_ANCHOR_FRACTION,
 } from "../src/framing.js";
 import { CAMERA_ANCHOR_FRACTION, createCamera, worldToScreenX } from "../src/camera.js";
@@ -28,11 +29,12 @@ function sunLimbScreenX(anchorPx, positionKm) {
   return anchorPx - (positionKm / KM_PER_PIXEL - sunRadiusPx());
 }
 
-test("anchor fraction is smaller on narrow screens only", () => {
+test("the ship sits further left on upright phones only", () => {
   assert.equal(anchorFractionForWidth(390), NARROW_ANCHOR_FRACTION);
-  assert.equal(anchorFractionForWidth(640), NARROW_ANCHOR_FRACTION);
-  assert.equal(anchorFractionForWidth(641), CAMERA_ANCHOR_FRACTION);
-  assert.equal(anchorFractionForWidth(1280), CAMERA_ANCHOR_FRACTION);
+  assert.equal(anchorFractionForWidth(700), NARROW_ANCHOR_FRACTION);
+  assert.equal(anchorFractionForWidth(701), CAMERA_ANCHOR_FRACTION);
+  assert.equal(isNarrowScreen(390, 844), true);
+  assert.equal(isNarrowScreen(667, 375), false);
 });
 
 test("sun limb is on screen at departure on phones and desktops", () => {

@@ -11,8 +11,9 @@ import {
   nextStop,
   orbitPositionKm,
   autopilotDurationSeconds,
-  easeInOutQuint,
-  easeInOutQuintSlope,
+  autopilotProgress,
+  autopilotSlope,
+  AUTOPILOT_MAX_START_SLOPE,
   EDGE_STOP,
   STOPS,
   PHASE_AUTOPILOT,
@@ -26,7 +27,6 @@ import { PLANETS } from "../src/data/planets.js";
 import { EDGE_OF_THE_MAP_KM, lightSpeedMultipleToKmPerSecond } from "../src/scale.js";
 import { RIBBON_END_KM } from "../src/ribbon.js";
 import { nearestStepIndex, THROTTLE_STEPS_C } from "../src/throttle.js";
-import { formatNextStop } from "../src/format.js";
 
 const FRAME_SECONDS = 1 / 30;
 const MAX_FRAMES = 100_000;
@@ -61,11 +61,11 @@ test("each autopilot hop lands exactly on the orbit point", () => {
 });
 
 test("the speed curve starts and ends at zero and peaks in the middle", () => {
-  assert.equal(easeInOutQuintSlope(0), 0);
-  assert.equal(easeInOutQuintSlope(1), 0);
-  assert.equal(easeInOutQuint(0), 0);
-  assert.equal(easeInOutQuint(1), 1);
-  assert.ok(Math.abs(easeInOutQuint(0.5) - 0.5) < 1e-12);
+  assert.equal(autopilotSlope(0), 0);
+  assert.equal(autopilotSlope(1), 0);
+  assert.equal(autopilotProgress(0), 0);
+  assert.equal(autopilotProgress(1), 1);
+  assert.ok(Math.abs(autopilotProgress(0.5) - 0.5) < 1e-12);
   const { speeds } = runAutopilot(createVoyageState());
   const peak = Math.max(...speeds);
   assert.ok(speeds[0] < peak * 0.01);
@@ -195,12 +195,24 @@ test("Start over restores the initial state", () => {
   assert.deepEqual(createVoyageState(), initial);
 });
 
-test("the HUD names the edge while heading there", () => {
-  assert.equal(formatNextStop(EDGE_STOP, EDGE_OF_THE_MAP_KM - 1_000_000), "Edge of the map · 1,000,000 km");
+test("the curve never backs up, whatever speed it starts from", () => {
+  for (let startSlope = 0; startSlope <= AUTOPILOT_MAX_START_SLOPE; startSlope += 0.1) {
+    assert.ok(Math.abs(autopilotSlope(0, startSlope) - startSlope) < 1e-12);
+    let previous = 0;
+    for (let t = 0; t <= 1; t += 0.001) {
+      const progress = autopilotProgress(t, startSlope);
+      assert.ok(progress >= previous - 1e-12);
+      previous = progress;
+    }
+    assert.ok(Math.abs(autopilotProgress(1, startSlope) - 1) < 1e-12);
+  }
 });
 
-test("peak autopilot speed exceeds 1000c on a long hop", () => {
-  const { speeds } = runAutopilot({ ...createVoyageState(), phase: PHASE_ORBITING, nextStopIndex: 7, positionKm: orbitPositionKm(PLANETS[6]) });
-  assert.ok(Math.max(...speeds) > 1000);
-  assert.ok(lightSpeedMultipleToKmPerSecond(Math.max(...speeds)) > 0);
+test("Next stop pressed in flight keeps the speed and still arrives", () => {
+  for (const lightSpeedMultiple of THROTTLE_STEPS_C.slice(1)) {
+    const cruising = { ...createVoyageState(), nextStopIndex: 5, positionKm: 900_000_000, lightSpeedMultiple };
+    const firstFrame = advanceVoyage(startAutopilot(cruising), 0, 1e-4).state;
+    assert.ok(Math.abs(firstFrame.lightSpeedMultiple / lightSpeedMultiple - 1) < 0.05, `${lightSpeedMultiple}c`);
+    assert.equal(runAutopilot(cruising).arrivedId, "saturn");
+  }
 });

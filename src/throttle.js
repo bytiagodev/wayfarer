@@ -92,9 +92,18 @@ export function speedLevel(lightSpeedMultiple) {
   return SPEED_LEVEL_MIN_VISIBLE + (1 - SPEED_LEVEL_MIN_VISIBLE) * mix;
 }
 
+export const THROTTLE_LABELS = [
+  "Stopped",
+  "30 km/s",
+  "1% of light speed",
+  "Light speed",
+  "10 × light speed",
+  "100 × light speed",
+  "1,000 × light speed",
+];
+
 export function formatThrottleStep(stepIndex) {
-  const multiple = targetLightSpeedMultiple(stepIndex);
-  return multiple === 0 ? "Stopped" : `${multiple}c`;
+  return THROTTLE_LABELS[stepIndex];
 }
 
 export function isTypingTarget(element) {

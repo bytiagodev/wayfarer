@@ -1,49 +1,66 @@
 import { MESSAGES } from "./data/planets.js";
-import { nextStop } from "./arrival.js";
-import { formatDistanceFromSun, formatNextStop, formatSpeed, formatSunlightAge } from "./format.js";
+import { STOPS } from "./arrival.js";
+import { formatKm, formatSunlightAge, distanceToPlanetKm } from "./format.js";
 
 export const HUD_REFRESH_INTERVAL_SECONDS = 0.1;
-export const MESSAGE_VISIBLE_MILLISECONDS = 6000;
+export const MESSAGE_VISIBLE_MILLISECONDS = 7000;
 
-function createTextWriter(element) {
-  let lastText = null;
-  return (text) => {
-    if (text === lastText) return;
-    lastText = text;
-    element.textContent = text;
-  };
+function writeText(element, text) {
+  if (element.textContent !== text) element.textContent = text;
+}
+
+// The sign lists the next stop, the one after it, and Neptune while it is still ahead.
+export function signStops(nextStopIndex) {
+  const neptuneIndex = STOPS.length - 2;
+  const indexes = [nextStopIndex, nextStopIndex + 1, Math.max(neptuneIndex, nextStopIndex)];
+  return [...new Set(indexes)].filter((index) => index < STOPS.length).map((index) => STOPS[index]);
 }
 
 export function createHud({ hudElement, announcerElement }) {
-  const writeDistanceFromSun = createTextWriter(hudElement.querySelector("#hud-distance"));
-  const writeNextStop = createTextWriter(hudElement.querySelector("#hud-next-stop"));
-  const writeSpeed = createTextWriter(hudElement.querySelector("#hud-speed"));
-  const writeSunlight = createTextWriter(hudElement.querySelector("#hud-sunlight"));
+  const signElement = hudElement.querySelector("#sign");
+  const distanceElement = hudElement.querySelector("#hud-distance");
+  const sunlightElement = hudElement.querySelector("#hud-sunlight");
   const messageElement = hudElement.querySelector("#hud-message");
+  const rows = [0, 1, 2].map(() => {
+    const row = document.createElement("div");
+    row.append(document.createElement("dt"), document.createElement("dd"));
+    signElement.append(row);
+    return row;
+  });
 
   let secondsSinceRefresh = HUD_REFRESH_INTERVAL_SECONDS;
   let messageTimer = null;
 
-  function update(voyage, lightSpeedMultiple, deltaSeconds) {
+  function update(voyage, deltaSeconds) {
     secondsSinceRefresh += deltaSeconds;
     if (secondsSinceRefresh < HUD_REFRESH_INTERVAL_SECONDS) return;
     secondsSinceRefresh = 0;
-    writeDistanceFromSun(formatDistanceFromSun(voyage.positionKm));
-    writeNextStop(formatNextStop(nextStop(voyage), voyage.positionKm));
-    writeSpeed(formatSpeed(lightSpeedMultiple));
-    writeSunlight(formatSunlightAge(voyage.positionKm));
+    const stops = signStops(voyage.nextStopIndex);
+    signElement.hidden = stops.length === 0;
+    rows.forEach((row, index) => {
+      const stop = stops[index];
+      row.hidden = !stop;
+      row.style.display = stop ? "" : "none";
+      if (!stop) return;
+      writeText(row.firstChild, stop.name);
+      writeText(row.lastChild, formatKm(distanceToPlanetKm(voyage.positionKm, stop)));
+    });
+    writeText(distanceElement, `You are ${formatKm(voyage.positionKm)} from the Sun.`);
+    writeText(sunlightElement, formatSunlightAge(voyage.positionKm));
   }
 
-  function showMessage(messageId) {
-    const text = MESSAGES[messageId];
+  function clearMessage() {
     clearTimeout(messageTimer);
-    messageElement.textContent = text;
-    messageElement.classList.add("hud__message--visible");
-    announcerElement.textContent = text;
-    messageTimer = setTimeout(() => {
-      messageElement.classList.remove("hud__message--visible");
-    }, MESSAGE_VISIBLE_MILLISECONDS);
+    messageElement.classList.remove("hud__message--visible");
   }
 
-  return { update, showMessage };
+  function showMessage(messageId, { stay = false } = {}) {
+    clearMessage();
+    messageElement.textContent = MESSAGES[messageId];
+    messageElement.classList.add("hud__message--visible");
+    announcerElement.textContent = MESSAGES[messageId];
+    if (!stay) messageTimer = setTimeout(clearMessage, MESSAGE_VISIBLE_MILLISECONDS);
+  }
+
+  return { update, showMessage, clearMessage };
 }

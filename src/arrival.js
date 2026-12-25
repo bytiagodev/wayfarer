@@ -1,6 +1,5 @@
 import { PLANETS } from "./data/planets.js";
 import { departurePositionKm } from "./sun.js";
-import { visualExtentRadiusPx } from "./planets.js";
 import { easeLightSpeedMultiple } from "./throttle.js";
 import {
   bodyDiameterPx,
@@ -38,7 +37,7 @@ export const AUTOPILOT_LONG_DURATION_SECONDS = 9;
 export function orbitPositionKm(stop) {
   if (stop.isEdge) return stop.distanceFromSunKm;
   const radiusPx = bodyDiameterPx(stop.diameterKm) / 2;
-  const standOffPx = visualExtentRadiusPx(stop.id, radiusPx) + ORBIT_MARGIN_PX + SHIP_WIDTH_PX / 2;
+  const standOffPx = radiusPx + ORBIT_MARGIN_PX + SHIP_WIDTH_PX / 2;
   return stop.distanceFromSunKm - standOffPx * KM_PER_PIXEL;
 }
 
@@ -61,14 +60,16 @@ export function brakeDurationSeconds(remainingKm, speedKmPerSecond) {
   return Math.min(BRAKE_MAX_DURATION_SECONDS, Math.max(BRAKE_MIN_DURATION_SECONDS, matchingDuration));
 }
 
-export function easeInOutQuint(progress) {
-  if (progress < 0.5) return 16 * progress ** 5;
-  return 1 - (-2 * progress + 2) ** 5 / 2;
+// Starts at the speed the ship already has and ends at rest. startSlope is that
+// speed as a share of the average speed; above 2 the ship would have to back up.
+export const AUTOPILOT_MAX_START_SLOPE = 2;
+
+export function autopilotProgress(t, startSlope = 0) {
+  return t ** 3 * (10 - 15 * t + 6 * t * t) + startSlope * t * (1 - 6 * t ** 2 + 8 * t ** 3 - 3 * t ** 4);
 }
 
-export function easeInOutQuintSlope(progress) {
-  if (progress < 0.5) return 80 * progress ** 4;
-  return 5 * (-2 * progress + 2) ** 4;
+export function autopilotSlope(t, startSlope = 0) {
+  return (1 - t) ** 2 * (30 * t * t + startSlope * (1 + 2 * t - 15 * t * t));
 }
 
 export function autopilotDurationSeconds(distanceKm) {
@@ -107,15 +108,6 @@ export function canStartAutopilot(state) {
   return state.phase === PHASE_CRUISING || state.phase === PHASE_ORBITING;
 }
 
-export const PRELOAD_DISTANCE_KM = 30_000_000;
-
-export function shouldPreloadNextStop(state) {
-  const stop = nextStop(state);
-  if (!stop || state.phase === PHASE_ORBITING) return false;
-  if (state.phase === PHASE_BRAKING) return true;
-  return orbitPositionKm(stop) - state.positionKm <= PRELOAD_DISTANCE_KM;
-}
-
 function arriveAt(state, stop) {
   return {
     state: {
@@ -139,14 +131,19 @@ export function startAutopilot(state) {
   if (!canStartAutopilot(state)) return state;
   const distanceKm = orbitPositionKm(nextStop(state)) - state.positionKm;
   if (!(distanceKm > 0)) return state;
+  const speedKmPerSecond = lightSpeedMultipleToKmPerSecond(state.lightSpeedMultiple);
+  const durationSeconds = Math.min(
+    autopilotDurationSeconds(distanceKm),
+    (AUTOPILOT_MAX_START_SLOPE * distanceKm) / speedKmPerSecond,
+  );
   return {
     ...state,
     phase: PHASE_AUTOPILOT,
-    lightSpeedMultiple: 0,
     autopilot: {
       startKm: state.positionKm,
       distanceKm,
-      durationSeconds: autopilotDurationSeconds(distanceKm),
+      durationSeconds,
+      startSlope: (speedKmPerSecond * durationSeconds) / distanceKm,
       elapsedSeconds: 0,
     },
   };
@@ -159,16 +156,16 @@ export function cancelAutopilot(state) {
 
 function advanceAutopilot(state, deltaSeconds) {
   const stop = nextStop(state);
-  const { startKm, distanceKm, durationSeconds, elapsedSeconds } = state.autopilot;
+  const { startKm, distanceKm, durationSeconds, startSlope, elapsedSeconds } = state.autopilot;
   const nextElapsedSeconds = elapsedSeconds + deltaSeconds;
   if (nextElapsedSeconds >= durationSeconds) return arriveAt(state, stop);
 
   const progress = nextElapsedSeconds / durationSeconds;
-  const speedKmPerSecond = (distanceKm * easeInOutQuintSlope(progress)) / durationSeconds;
+  const speedKmPerSecond = (distanceKm * autopilotSlope(progress, startSlope)) / durationSeconds;
   return {
     state: {
       ...state,
-      positionKm: startKm + distanceKm * easeInOutQuint(progress),
+      positionKm: startKm + distanceKm * autopilotProgress(progress, startSlope),
       lightSpeedMultiple: kmPerSecondToLightSpeedMultiple(speedKmPerSecond),
       autopilot: { ...state.autopilot, elapsedSeconds: nextElapsedSeconds },
     },

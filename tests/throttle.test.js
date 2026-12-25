@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   THROTTLE_STEPS_C,
+  THROTTLE_LABELS,
   INITIAL_THROTTLE_INDEX,
   stepUp,
   stepDown,
@@ -118,12 +119,13 @@ test("easing is smooth between adjacent steps", () => {
   assert.ok(seconds > 0.15 && seconds < 1.2, `took ${seconds}s`);
 });
 
-test("formatThrottleStep labels each step", () => {
+test("every speed step has a label in words", () => {
+  assert.equal(THROTTLE_LABELS.length, THROTTLE_STEPS_C.length);
   assert.equal(formatThrottleStep(0), "Stopped");
-  assert.equal(formatThrottleStep(1), "0.0001c");
-  assert.equal(formatThrottleStep(2), "0.01c");
-  assert.equal(formatThrottleStep(4), "10c");
-  assert.equal(formatThrottleStep(6), "1000c");
+  assert.equal(formatThrottleStep(1), "30 km/s");
+  assert.equal(Math.round(targetSpeedKmPerSecond(1)), 30);
+  assert.equal(formatThrottleStep(3), "Light speed");
+  assert.equal(formatThrottleStep(6), "1,000 × light speed");
 });
 
 test("isTypingTarget detects text fields only", () => {

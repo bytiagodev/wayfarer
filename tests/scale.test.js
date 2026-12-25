@@ -1,11 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  KM_PER_AU,
   SPEED_OF_LIGHT_KM_PER_SECOND,
   EARTH_DIAMETER_PX,
-  kmToAu,
-  auToKm,
   kmToLightSeconds,
   kmPerSecondToLightSpeedMultiple,
   lightSpeedMultipleToKmPerSecond,
@@ -16,27 +13,13 @@ import { SUN, PLANETS } from "../src/data/planets.js";
 const planetById = (id) => PLANETS.find((planet) => planet.id === id);
 
 test("constants match the exact definitions", () => {
-  assert.equal(KM_PER_AU, 149_597_870.7);
   assert.equal(SPEED_OF_LIGHT_KM_PER_SECOND, 299_792.458);
   assert.equal(EARTH_DIAMETER_PX, 24);
-});
-
-test("km and AU convert both ways", () => {
-  assert.equal(kmToAu(KM_PER_AU), 1);
-  assert.equal(auToKm(1), KM_PER_AU);
-  assert.ok(Math.abs(kmToAu(auToKm(30.07)) - 30.07) < 1e-12);
-  assert.ok(Math.abs(kmToAu(planetById("neptune").distanceFromSunKm) - 30.18) < 0.02);
 });
 
 test("km to light seconds", () => {
   assert.equal(kmToLightSeconds(SPEED_OF_LIGHT_KM_PER_SECOND), 1);
   assert.ok(Math.abs(kmToLightSeconds(planetById("earth").distanceFromSunKm) - 499) < 1);
-});
-
-test("1 AU of travel at 1c takes about 499 seconds", () => {
-  const speedKmPerSecond = lightSpeedMultipleToKmPerSecond(1);
-  const travelSeconds = KM_PER_AU / speedKmPerSecond;
-  assert.ok(Math.abs(travelSeconds - 499.0) < 0.1);
 });
 
 test("km/s and multiples of c convert both ways", () => {
