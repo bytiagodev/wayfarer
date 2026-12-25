@@ -6,11 +6,11 @@
 
 ---
 
-Every map of the solar system has to leave something out. Put all eight planets on a page and the distances between them become almost meaningless. Wayfarer keeps those distances intact.
+Most maps of the solar system squeeze the planets together so they fit on a page. Wayfarer keeps every distance.
 
 You start near the Sun in a small ship, with every planet at its real distance. There's a lot of empty space between them, and crossing it takes time.
 
-The throttle starts at around 30 km/s, the speed of a fast space probe. At that speed, Mercury is almost two weeks away and you can barely see anything moving. Push it further and you can eventually reach a thousand times the speed of light. At ten times light speed, Earth to Mars takes less than half a minute. Uranus to Neptune takes nine minutes.
+The throttle starts at around 30 km/s, the speed of a fast space probe. At that speed, Mercury is two weeks away and you can barely see anything moving. The last step is a thousand times the speed of light. At ten times light speed, Earth to Mars takes less than half a minute. Uranus to Neptune takes nine minutes.
 
 When you reach a planet, the ship stops beside it. The planet is a NASA photograph, with a magnified view if it is small, and a card gives its real figures. **Next stop** flies you straight to the next planet if you'd rather not set the speed yourself.
 
@@ -34,7 +34,7 @@ They're also drawn much larger than they really are. At their actual sizes, the 
 
 The Sun is drawn at a third of its actual scale. At full size, it would reach most of the way to Mercury.
 
-The ship, the Apollo 15 command ship, has no particular scale, and you can travel faster than light. Neither would work otherwise: at the speed of a real spacecraft, the journey would take years.
+The ship, the Apollo 15 command ship, has no particular scale, and you can travel faster than light. At the speed of a real spacecraft, the journey would take years.
 
 Some colours aren't what you would see. The Sun was photographed in ultraviolet and coloured afterwards, and the colours of Mercury, Venus and Neptune were changed to bring out detail.
 
@@ -48,11 +48,11 @@ Speeds span seven orders of magnitude. The throttle easing, star drift and engin
 
 ## Running it
 
-Serve the folder with any static file server and open it in a browser. The page uses JavaScript modules, which browsers won't load directly from a file.
+Run `npx serve` in the folder and open the address it prints. The page uses JavaScript modules, which browsers won't load directly from a file.
 
 The code is plain JavaScript, with one module for each part of the voyage under `src/`. No framework, no build step.
 
-There are tests in `tests/` for the parts that need to work reliably: the scale calculations, making sure no planet can be skipped at any speed, and checking that every card shows exactly what the dataset says. They only need Node 20 or later. They also run on every push, and the site only deploys if they all pass.
+The tests in `tests/` check that the scale is right, that no planet can be skipped at any speed and that every card shows what the dataset says. They need only Node 20 or later. They also run on every push, and the site only deploys if they all pass.
 
 ```sh
 npm test
